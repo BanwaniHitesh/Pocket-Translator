@@ -1,8 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
+import 'package:permission_handler/permission_handler.dart';
 
 void main() {
   runApp(const MyApp());
 }
+
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+// if (status.isDenied) {
+//   showDilogforMic(navigatorKey.currentContext!);
+// } else if (status.isPermanentlyDenied) {
+//   openAppSettings();
+// } else if (status.isGranted) {
+//   print("Microphone access already granted");
+// }
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
@@ -20,6 +32,35 @@ class _MyAppState extends State<MyApp> {
     const DropdownMenuItem(value: "es", child: Text("Spanish")),
     const DropdownMenuItem(value: "fr", child: Text("French")),
   ];
+
+  bool micPermissionGranted = false;
+
+  Future<void> TurnOnMic() async {
+    if (!micPermissionGranted) {
+      var status = await Permission.microphone.request();
+      if (status.isGranted) {
+        micPermissionGranted = true;
+        stt.SpeechToText speech = stt.SpeechToText();
+        bool available = await speech.initialize();
+        if (available) {
+          print("Speech recognition is available");
+          _outputController.text = "Listening...";
+          // Start listening for speech input
+          speech.listen(
+            onResult: (result) {
+              print("Recognized words: ${result.recognizedWords}");
+            },
+          );
+        } else {
+          print("Speech recognition is not available");
+        }
+      } else {
+        print("The user has denied the use of speech recognition.");
+      }
+    } else {
+      print("Permission already granted");
+    }
+  }
 
   String? selectedLanguageInput = "en";
   String? selectedLanguageOutput = "en";
@@ -75,7 +116,7 @@ class _MyAppState extends State<MyApp> {
                       suffixIcon: IconButton(
                         icon: const Icon(Icons.mic),
                         onPressed: () {
-                          // Clear the text field
+                          TurnOnMic();
                         },
                       ),
                     ),
