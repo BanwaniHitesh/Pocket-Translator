@@ -1,20 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:permission_handler/permission_handler.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 
 void main() {
   runApp(const MyApp());
 }
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
-
-// if (status.isDenied) {
-//   showDilogforMic(navigatorKey.currentContext!);
-// } else if (status.isPermanentlyDenied) {
-//   openAppSettings();
-// } else if (status.isGranted) {
-//   print("Microphone access already granted");
-// }
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
@@ -60,6 +53,12 @@ class _MyAppState extends State<MyApp> {
     } else {
       print("Permission already granted");
     }
+  }
+
+  void speak(String text) {
+    FlutterTts flutterTts = FlutterTts();
+    flutterTts.setLanguage(selectedLanguageOutput!);
+    flutterTts.speak(text);
   }
 
   String? selectedLanguageInput = "en";
@@ -139,7 +138,7 @@ class _MyAppState extends State<MyApp> {
                       suffixIcon: IconButton(
                         icon: const Icon(Icons.volume_up),
                         onPressed: () {
-                          // Clear the text field
+                          speak(_outputController.text);
                         },
                       ),
                     ),
