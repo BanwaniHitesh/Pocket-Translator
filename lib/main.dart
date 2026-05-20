@@ -21,7 +21,8 @@ class _MyAppState extends State<MyApp> {
     const DropdownMenuItem(value: "fr", child: Text("French")),
   ];
 
-  String? selectedLanguage = "en";
+  String? selectedLanguageInput = "en";
+  String? selectedLanguageOutput = "en";
 
   @override
   Widget build(BuildContext context) {
@@ -35,17 +36,33 @@ class _MyAppState extends State<MyApp> {
         ),
         body: Column(
           children: [
-            DropdownButton(
-              items: items,
-              onChanged: (value) {
-                setState(() {
-                  selectedLanguage = value;
-                });
-              },
-              value: selectedLanguage,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                DropdownButton(
+                  items: items,
+                  onChanged: (value) {
+                    setState(() {
+                      selectedLanguageInput = value;
+                    });
+                  },
+                  value: selectedLanguageInput,
+                ),
+
+                Icon(Icons.compare_arrows_rounded, size: 30),
+                DropdownButton(
+                  items: items,
+                  onChanged: (value) {
+                    setState(() {
+                      selectedLanguageOutput = value;
+                    });
+                  },
+                  value: selectedLanguageOutput,
+                ),
+              ],
             ),
             SizedBox(
-              height: size.height * 0.5,
+              height: size.height * 0.4,
               child: Align(
                 alignment: Alignment.bottomCenter,
                 child: Padding(
