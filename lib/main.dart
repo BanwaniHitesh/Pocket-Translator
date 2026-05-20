@@ -15,6 +15,14 @@ class _MyAppState extends State<MyApp> {
   TextEditingController _inputController = TextEditingController();
   TextEditingController _outputController = TextEditingController();
 
+  List<DropdownMenuItem<String>> items = [
+    const DropdownMenuItem(value: "en", child: Text("English")),
+    const DropdownMenuItem(value: "es", child: Text("Spanish")),
+    const DropdownMenuItem(value: "fr", child: Text("French")),
+  ];
+
+  String? selectedLanguage = "en";
+
   @override
   Widget build(BuildContext context) {
     Size size = MediaQuery.of(context).size;
@@ -27,6 +35,15 @@ class _MyAppState extends State<MyApp> {
         ),
         body: Column(
           children: [
+            DropdownButton(
+              items: items,
+              onChanged: (value) {
+                setState(() {
+                  selectedLanguage = value;
+                });
+              },
+              value: selectedLanguage,
+            ),
             SizedBox(
               height: size.height * 0.5,
               child: Align(
@@ -49,6 +66,7 @@ class _MyAppState extends State<MyApp> {
                 ),
               ),
             ),
+
             SizedBox(
               child: Align(
                 alignment: Alignment.topCenter,
