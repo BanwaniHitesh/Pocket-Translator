@@ -1,10 +1,11 @@
-import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
+import 'package:provider/provider.dart';
+import 'package:pocket_translator/language_provider.dart';
+import 'helpers.dart';
+import 'package:pocket_translator/components/input_output_text_field.dart';
+import 'package:pocket_translator/components/drop_down_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:permission_handler/permission_handler.dart';
-import 'package:flutter_tts/flutter_tts.dart';
-import 'dart:convert';
 
 void main() {
   runApp(const MyApp());
@@ -18,49 +19,38 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  Future<String> translate(String text) async {
-    final response = await http.post(
-      Uri.parse('http://localhost:5000/translate'),
-      headers: {'Content-Type': 'application/json'},
-      body:
-          '{"q": "$text", "source": "${selectedLanguageInput?.split("_")[0]}", "target": "${selectedLanguageOutput?.split("_")[0]}", "format": "text"}',
-    );
-    return jsonDecode(response.body)['translatedText'];
-  }
-
-  TextEditingController _inputController = TextEditingController();
-  TextEditingController _outputController = TextEditingController();
-
-  List<DropdownMenuItem<String>> items = [
-    const DropdownMenuItem(value: "en_US", child: Text("English")),
-    const DropdownMenuItem(value: "es_ES", child: Text("Spanish")),
-    const DropdownMenuItem(value: "fr_FR", child: Text("French")),
-    const DropdownMenuItem(value: "hi_IN", child: Text("Hindi")),
-  ];
+  bool available = false;
 
   bool micPermissionGranted = false;
+  bool isListening = false;
+
+  Future<void> micInitialize() async {
+    available = await stt.SpeechToText().initialize(
+      onStatus: (status) => debugPrint("Speech recognition status: $status"),
+      onError: (error) => debugPrint("Speech recognition error: $error"),
+    );
+  }
 
   // ignore: non_constant_identifier_names
-  Future<void> TurnOnMic() async {
+  Future<void> turnOnMic() async {
     if (!micPermissionGranted) {
       var status = await Permission.microphone.request();
       if (status.isGranted) {
         micPermissionGranted = true;
         stt.SpeechToText speech = stt.SpeechToText();
-        bool available = await speech.initialize(
-          onStatus: (status) =>
-              debugPrint("Speech recognition status: $status"),
-          onError: (error) => debugPrint("Speech recognition error: $error"),
-        );
+        micInitialize();
         if (available) {
           print("Speech recognition is available");
           _outputController.text = "Listening...";
           // Start listening for speech input
           speech.listen(
             onResult: (result) {
+              setState(() {
+                _inputController.text = result.recognizedWords;
+              });
               print("Recognized words: ${result.recognizedWords}");
             },
-            localeId: selectedLanguageInput,
+            localeId: _selectedLanguageInput,
           );
         } else {
           print("Speech recognition is not available");
@@ -73,14 +63,25 @@ class _MyAppState extends State<MyApp> {
     }
   }
 
-  void speak(String text) {
-    FlutterTts flutterTts = FlutterTts();
-    flutterTts.setLanguage(selectedLanguageOutput!);
-    flutterTts.speak(text);
+  Future<void> turnOffMic() async {
+    stt.SpeechToText speech = stt.SpeechToText();
+    speech.stop();
   }
 
-  String? selectedLanguageInput = "en_US";
-  String? selectedLanguageOutput = "en_US";
+  String _selectedLanguageInput = "en_US";
+  String _selectedLanguageOutput = "es_ES";
+  final FocusNode _inputFocusNode = FocusNode();
+
+  @override
+  void dispose() {
+    _inputController.dispose();
+    _outputController.dispose();
+    _inputFocusNode.dispose();
+    super.dispose();
+  }
+
+  final TextEditingController _inputController = TextEditingController();
+  final TextEditingController _outputController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -92,101 +93,88 @@ class _MyAppState extends State<MyApp> {
           title: const Text("Pocket Translator"),
           backgroundColor: const Color.fromARGB(255, 80, 173, 248),
         ),
-        body: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+        body: ChangeNotifierProvider<LanguageProvider>(
+          create: (_) => LanguageProvider(),
+          builder: (context, child) {
+            return Column(
               children: [
-                DropdownButton(
-                  items: items,
-                  onChanged: (value) {
-                    setState(() {
-                      selectedLanguageInput = value;
-                    });
-                  },
-                  value: selectedLanguageInput,
+                MyDropDownMenu(inputFocusNode: _inputFocusNode),
+                NewTextField(
+                  focusNode: _inputFocusNode,
+                  alignment: Alignment.bottomCenter,
+                  height: size.height * 0.3,
+                  controller: _inputController,
+                  hintText: "Enter text",
+                  icon: IconButton(
+                    icon: const Icon(Icons.mic),
+                    onPressed: () {
+                      isListening = !isListening;
+                      if (isListening) {
+                        turnOnMic();
+                      } else {
+                        turnOffMic();
+                      }
+                    },
+                  ),
                 ),
-
-                Icon(Icons.compare_arrows_rounded, size: 30),
-                DropdownButton(
-                  items: items,
-                  onChanged: (value) {
+                Consumer(
+                  builder: (ctx, _, _) {
+                    _selectedLanguageInput = Provider.of<LanguageProvider>(
+                      context,
+                      listen: true,
+                    ).selectedLanguageInput;
+                    _selectedLanguageOutput = Provider.of<LanguageProvider>(
+                      context,
+                      listen: true,
+                    ).selectedLanguageOutput;
+                    return Text(
+                      "Selected Input: $_selectedLanguageInput, Selected Output: $_selectedLanguageOutput",
+                    );
+                  },
+                ),
+                InkWell(
+                  onTap: () async {
+                    // await translate(_inputController.text);
+                    String translatedText = await translate(
+                      _inputController.text,
+                      _selectedLanguageInput.split("_")[0],
+                      _selectedLanguageOutput.split("_")[0],
+                    );
                     setState(() {
-                      selectedLanguageOutput = value;
+                      _outputController.text = translatedText;
                     });
                   },
-                  value: selectedLanguageOutput,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color.fromARGB(255, 80, 173, 248),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Text(
+                      "Translate",
+                      style: TextStyle(color: Colors.white, fontSize: 16),
+                    ),
+                  ),
+                ),
+                NewTextField(
+                  readOnly: true,
+                  height: null,
+                  alignment: Alignment.topCenter,
+                  controller: _outputController,
+                  hintText: "Output",
+                  icon: IconButton(
+                    icon: const Icon(Icons.volume_up),
+                    onPressed: () {
+                      speak(_outputController.text, _selectedLanguageOutput);
+                    },
+                  ),
                 ),
               ],
-            ),
-            SizedBox(
-              height: size.height * 0.4,
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: TextField(
-                    maxLines: null,
-                    controller: _inputController,
-                    decoration: InputDecoration(
-                      hintText: "Enter text",
-                      suffixIcon: IconButton(
-                        icon: const Icon(Icons.mic),
-                        onPressed: () {
-                          TurnOnMic();
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            GestureDetector(
-              onTap: () async {
-                // await translate(_inputController.text);
-                String translatedText = await translate(_inputController.text);
-                setState(() {
-                  _outputController.text = translatedText;
-                });
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color.fromARGB(255, 80, 173, 248),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Text(
-                  "Translate",
-                  style: TextStyle(color: Colors.white, fontSize: 16),
-                ),
-              ),
-            ),
-            SizedBox(
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: TextField(
-                    maxLines: null,
-                    controller: _outputController,
-                    decoration: InputDecoration(
-                      hintText: "Output",
-                      border: InputBorder.none,
-                      suffixIcon: IconButton(
-                        icon: const Icon(Icons.volume_up),
-                        onPressed: () {
-                          speak(_outputController.text);
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
+            );
+          },
         ),
       ),
     );
