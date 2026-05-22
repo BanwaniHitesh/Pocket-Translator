@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 class NewTextField extends StatefulWidget {
   const NewTextField({
     super.key,
+    required this.border,
     this.alignment = Alignment.topCenter,
     this.height,
     required this.controller,
@@ -18,6 +19,7 @@ class NewTextField extends StatefulWidget {
   final double? height;
   final FocusNode? focusNode;
   final bool readOnly;
+  final InputBorder border;
 
   @override
   State<NewTextField> createState() => _NewTextFieldState();
@@ -39,7 +41,7 @@ class _NewTextFieldState extends State<NewTextField> {
             controller: widget.controller,
             decoration: InputDecoration(
               hintText: widget.hintText,
-              border: InputBorder.none,
+              border: widget.border,
               suffixIcon: widget.icon,
             ),
           ),
