@@ -14,9 +14,7 @@ Future<void> micInitialize() async {
 
 Future<void> micPermission(BuildContext context) async {
   if (kIsWeb) {
-    print("Web platform detected, requesting microphone permission...");
     var status = await Permission.microphone.request();
-    print("Permission completed");
     if (status.isGranted) {
       micPermissionGranted = true;
       speech = stt.SpeechToText();
@@ -57,10 +55,8 @@ Future<String> turnOnMic(String inputLanguage, BuildContext context) async {
   String recognizedWords = "";
   if (!micPermissionGranted) {
     await micPermission(context);
-    print("Permission Asked");
   }
   if (available) {
-    print("Starting speech recognition...");
     if (context.mounted) {
       ScaffoldMessenger.of(
         context,
@@ -83,7 +79,6 @@ Future<String> turnOnMic(String inputLanguage, BuildContext context) async {
       );
     }
   }
-  debugPrint("Recognized words: $recognizedWords");
   return recognizedWords;
 }
 

@@ -6,7 +6,6 @@ import 'helpers/speak_function.dart';
 import 'package:pocket_translator/components/input_output_text_field.dart';
 import 'package:pocket_translator/components/drop_down_menu.dart';
 import 'package:flutter/material.dart';
-// import 'package:permission_handler/permission_handler.dart';
 
 void main() {
   runApp(const MyApp());
