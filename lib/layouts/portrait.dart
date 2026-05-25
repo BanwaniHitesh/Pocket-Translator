@@ -1,0 +1,141 @@
+import 'package:flutter/material.dart';
+import 'package:pocket_translator/components/input_output_text_field.dart';
+import 'package:pocket_translator/helpers/translate.dart';
+import 'package:pocket_translator/helpers/speak_function.dart';
+import 'package:pocket_translator/helpers/mic_function.dart';
+import 'package:pocket_translator/helpers/hive_function.dart';
+
+class PortraitLayout extends StatefulWidget {
+  const PortraitLayout({
+    super.key,
+    required this.size,
+    required this.portraitContext,
+    required this.inputController,
+    required this.outputController,
+    required this.inputFocusNode,
+    required this.selectedLanguageInput,
+    required this.selectedLanguageOutput,
+  });
+
+  final Size size;
+  final BuildContext portraitContext;
+  final TextEditingController inputController;
+  final TextEditingController outputController;
+  final FocusNode inputFocusNode;
+  final String selectedLanguageInput;
+  final String selectedLanguageOutput;
+
+  @override
+  State<PortraitLayout> createState() => _PortraitLayoutState();
+}
+
+class _PortraitLayoutState extends State<PortraitLayout> {
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        NewTextField(
+          border: Border.all(color: Colors.grey),
+          focusNode: widget.inputFocusNode,
+          alignment: Alignment.bottomCenter,
+          height: widget.size.height * 0.3,
+          controller: widget.inputController,
+          hintText: "Enter text",
+          icon: IconButton(
+            icon: const Icon(Icons.mic),
+            onPressed: () async {
+              isListening = !isListening;
+              if (isListening) {
+                widget.inputController.text = await turnOnMic(
+                  widget.selectedLanguageInput,
+                  widget.portraitContext,
+                );
+              } else {
+                turnOffMic();
+              }
+            },
+          ),
+        ),
+
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            InkWell(
+              onTap: () async {
+                // await translate(_inputController.text);
+                String translatedText = await translate(
+                  widget.inputController.text,
+                  widget.selectedLanguageInput.split("_")[0],
+                  widget.selectedLanguageOutput.split("_")[0],
+                  widget.portraitContext,
+                );
+                setState(() {
+                  widget.outputController.text = translatedText;
+                  HiveFunction.addToHistory(
+                    widget.inputController.text,
+                    translatedText,
+                  );
+                });
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color.fromARGB(255, 80, 173, 248),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Text(
+                  "Translate",
+                  style: TextStyle(color: Colors.white, fontSize: 16),
+                ),
+              ),
+            ),
+            const SizedBox(width: 20),
+            InkWell(
+              onTap: () {
+                setState(() {
+                  widget.inputController.text = "";
+                  widget.outputController.text = "";
+                });
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color.fromARGB(255, 80, 173, 248),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Text(
+                  "Clear",
+                  style: TextStyle(color: Colors.white, fontSize: 16),
+                ),
+              ),
+            ),
+          ],
+        ),
+        NewTextField(
+          readOnly: true,
+          height: widget.size.height * 0.3,
+          alignment: Alignment.topCenter,
+          controller: widget.outputController,
+          hintText: "Output",
+          border: Border.all(color: Colors.grey),
+          icon: IconButton(
+            icon: const Icon(Icons.volume_up),
+            onPressed: () async {
+              await speak(
+                widget.outputController.text,
+                widget.selectedLanguageOutput,
+                widget.portraitContext,
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}

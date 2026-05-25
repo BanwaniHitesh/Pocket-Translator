@@ -30,27 +30,34 @@ class NewTextField extends StatefulWidget {
 class _NewTextFieldState extends State<NewTextField> {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: widget.width,
-      margin: const EdgeInsets.all(8.0),
-      decoration: BoxDecoration(
-        border: widget.border,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      height: widget.height,
-      child: Align(
-        alignment: widget.alignment,
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: TextField(
-            readOnly: widget.readOnly,
-            focusNode: widget.focusNode,
-            maxLines: null,
-            controller: widget.controller,
-            decoration: InputDecoration(
-              hintText: widget.hintText,
-              border: InputBorder.none,
-              suffixIcon: widget.icon,
+    return GestureDetector(
+      onTap: () {
+        if (widget.focusNode != null) {
+          widget.focusNode!.requestFocus();
+        }
+      },
+      child: Container(
+        width: widget.width,
+        margin: const EdgeInsets.all(8.0),
+        decoration: BoxDecoration(
+          border: widget.border,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        height: widget.height,
+        child: Align(
+          alignment: widget.alignment,
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: TextField(
+              readOnly: widget.readOnly,
+              focusNode: widget.focusNode,
+              maxLines: null,
+              controller: widget.controller,
+              decoration: InputDecoration(
+                hintText: widget.hintText,
+                border: InputBorder.none,
+                suffixIcon: widget.icon,
+              ),
             ),
           ),
         ),
