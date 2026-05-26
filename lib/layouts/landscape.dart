@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 class LandscapeLayout extends StatefulWidget {
   const LandscapeLayout({
     super.key,
+    required this.api,
     required this.size,
     required this.landscapeContext,
     required this.inputController,
@@ -17,6 +18,7 @@ class LandscapeLayout extends StatefulWidget {
     required this.selectedLanguageInput,
     required this.selectedLanguageOutput,
   });
+  final String api;
   final Size size;
   final BuildContext landscapeContext;
   final TextEditingController inputController;
@@ -90,9 +92,12 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             InkWell(
+              onDoubleTap: () {},
+              onLongPress: () {},
               onTap: () async {
                 // await translate(_inputController.text);
                 String translatedText = await translate(
+                  widget.api,
                   widget.inputController.text,
                   widget.selectedLanguageInput.split("_")[0],
                   widget.selectedLanguageOutput.split("_")[0],
@@ -100,11 +105,11 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                 );
                 setState(() {
                   widget.outputController.text = translatedText;
-                  HiveFunction.addToHistory(
-                    widget.inputController.text,
-                    translatedText,
-                  );
                 });
+                await Provider.of<HiveProvider>(
+                  context,
+                  listen: false,
+                ).addToHistory(widget.inputController.text, translatedText);
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(

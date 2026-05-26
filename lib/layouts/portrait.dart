@@ -4,6 +4,7 @@ import 'package:pocket_translator/helpers/translate.dart';
 import 'package:pocket_translator/helpers/speak_function.dart';
 import 'package:pocket_translator/helpers/mic_function.dart';
 import 'package:pocket_translator/helpers/hive_function.dart';
+import 'package:provider/provider.dart';
 
 class PortraitLayout extends StatefulWidget {
   const PortraitLayout({
@@ -15,8 +16,10 @@ class PortraitLayout extends StatefulWidget {
     required this.inputFocusNode,
     required this.selectedLanguageInput,
     required this.selectedLanguageOutput,
+    required this.api,
   });
 
+  final String api;
   final Size size;
   final BuildContext portraitContext;
   final TextEditingController inputController;
@@ -64,6 +67,7 @@ class _PortraitLayoutState extends State<PortraitLayout> {
               onTap: () async {
                 // await translate(_inputController.text);
                 String translatedText = await translate(
+                  widget.api,
                   widget.inputController.text,
                   widget.selectedLanguageInput.split("_")[0],
                   widget.selectedLanguageOutput.split("_")[0],
@@ -71,11 +75,11 @@ class _PortraitLayoutState extends State<PortraitLayout> {
                 );
                 setState(() {
                   widget.outputController.text = translatedText;
-                  HiveFunction.addToHistory(
-                    widget.inputController.text,
-                    translatedText,
-                  );
                 });
+                await Provider.of<HiveProvider>(
+                  context,
+                  listen: false,
+                ).addToHistory(widget.inputController.text, translatedText);
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(
