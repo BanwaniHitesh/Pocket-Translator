@@ -27,6 +27,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final TextEditingController _inputController = TextEditingController();
   final TextEditingController _outputController = TextEditingController();
+  bool darkTheme = false;
 
   @override
   Widget build(BuildContext buildContext) {
@@ -43,10 +44,34 @@ class _HomeScreenState extends State<HomeScreen> {
                   return ListView(
                     padding: EdgeInsets.zero,
                     children: [
-                      SizedBox(
-                        height: 70,
-                        child: const DrawerHeader(
-                          child: Center(child: Text("History")),
+                      SizedBox(height: 20),
+                      Container(
+                        decoration: BoxDecoration(
+                          border: BoxBorder.fromLTRB(
+                            bottom: BorderSide(
+                              color: Colors.black.withValues(alpha: 0.5),
+                            ),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'DarkTheme',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Switch(
+                              value: darkTheme,
+                              onChanged: (value) {
+                                setState(() {
+                                  darkTheme = value;
+                                });
+                              },
+                            ),
+                          ],
                         ),
                       ),
                       Container(
@@ -59,7 +84,13 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         child: Column(
                           children: [
-                            Text("Api:"),
+                            Text(
+                              "Api:",
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
+                            ),
                             Text(
                               '"${widget.api}"',
                               style: TextStyle(color: Colors.blue),
@@ -67,6 +98,24 @@ class _HomeScreenState extends State<HomeScreen> {
                           ],
                         ),
                       ),
+                      Container(
+                        decoration: BoxDecoration(
+                          border: BoxBorder.fromLTRB(
+                            bottom: BorderSide(
+                              color: Colors.black.withValues(alpha: 0.5),
+                            ),
+                          ),
+                        ),
+                        child: Text(
+                          "History",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 20,
+                          ),
+                        ),
+                      ),
+
                       ListView.builder(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
