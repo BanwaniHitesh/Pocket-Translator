@@ -34,124 +34,126 @@ class LandscapeLayout extends StatefulWidget {
 class _LandscapeLayoutState extends State<LandscapeLayout> {
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            NewTextField(
-              width: widget.size.width * 0.45 < 500
-                  ? widget.size.width * 0.45
-                  : 500,
-              border: Border.all(color: Colors.grey),
-              focusNode: widget.inputFocusNode,
-              alignment: Alignment.bottomCenter,
-              height: widget.size.height * 0.3,
-              controller: widget.inputController,
-              hintText: "Enter text",
-              icon: IconButton(
-                icon: const Icon(Icons.mic),
-                onPressed: () async {
-                  isListening = !isListening;
-                  if (isListening) {
-                    widget.inputController.text = await turnOnMic(
-                      widget.selectedLanguageInput,
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              NewTextField(
+                width: widget.size.width * 0.45 < 500
+                    ? widget.size.width * 0.45
+                    : 500,
+                border: Border.all(color: Colors.grey),
+                focusNode: widget.inputFocusNode,
+                alignment: Alignment.bottomCenter,
+                height: widget.size.height * 0.3,
+                controller: widget.inputController,
+                hintText: "Enter text",
+                icon: IconButton(
+                  icon: const Icon(Icons.mic),
+                  onPressed: () async {
+                    isListening = !isListening;
+                    if (isListening) {
+                      widget.inputController.text = await turnOnMic(
+                        widget.selectedLanguageInput,
+                        widget.landscapeContext,
+                      );
+                    } else {
+                      turnOffMic();
+                    }
+                  },
+                ),
+              ),
+              // const SizedBox(width: 20),
+              NewTextField(
+                width: widget.size.width * 0.45 < 500
+                    ? widget.size.width * 0.45
+                    : 500,
+                readOnly: true,
+                height: widget.size.height * 0.3,
+                alignment: Alignment.bottomCenter,
+                controller: widget.outputController,
+                hintText: "Output",
+                border: Border.all(color: Colors.grey),
+                icon: IconButton(
+                  icon: const Icon(Icons.volume_up),
+                  onPressed: () async {
+                    await speak(
+                      widget.outputController.text,
+                      widget.selectedLanguageOutput,
                       widget.landscapeContext,
                     );
-                  } else {
-                    turnOffMic();
-                  }
-                },
+                  },
+                ),
               ),
-            ),
-            // const SizedBox(width: 20),
-            NewTextField(
-              width: widget.size.width * 0.45 < 500
-                  ? widget.size.width * 0.45
-                  : 500,
-              readOnly: true,
-              height: widget.size.height * 0.3,
-              alignment: Alignment.bottomCenter,
-              controller: widget.outputController,
-              hintText: "Output",
-              border: Border.all(color: Colors.grey),
-              icon: IconButton(
-                icon: const Icon(Icons.volume_up),
-                onPressed: () async {
-                  await speak(
-                    widget.outputController.text,
-                    widget.selectedLanguageOutput,
+            ],
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              InkWell(
+                onDoubleTap: () {},
+                onLongPress: () {},
+                onTap: () async {
+                  // await translate(_inputController.text);
+                  String translatedText = await translate(
+                    widget.api,
+                    widget.inputController.text,
+                    widget.selectedLanguageInput.split("_")[0],
+                    widget.selectedLanguageOutput.split("_")[0],
                     widget.landscapeContext,
                   );
+                  setState(() {
+                    widget.outputController.text = translatedText;
+                  });
+                  await Provider.of<HiveProvider>(
+                    context,
+                    listen: false,
+                  ).addToHistory(widget.inputController.text, translatedText);
                 },
-              ),
-            ),
-          ],
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            InkWell(
-              onDoubleTap: () {},
-              onLongPress: () {},
-              onTap: () async {
-                // await translate(_inputController.text);
-                String translatedText = await translate(
-                  widget.api,
-                  widget.inputController.text,
-                  widget.selectedLanguageInput.split("_")[0],
-                  widget.selectedLanguageOutput.split("_")[0],
-                  widget.landscapeContext,
-                );
-                setState(() {
-                  widget.outputController.text = translatedText;
-                });
-                await Provider.of<HiveProvider>(
-                  context,
-                  listen: false,
-                ).addToHistory(widget.inputController.text, translatedText);
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color.fromARGB(255, 80, 173, 248),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Text(
-                  "Translate",
-                  style: TextStyle(color: Colors.white, fontSize: 16),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color.fromARGB(255, 80, 173, 248),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Text(
+                    "Translate",
+                    style: TextStyle(color: Colors.white, fontSize: 16),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 20),
-            InkWell(
-              onTap: () {
-                setState(() {
-                  widget.inputController.text = "";
-                  widget.outputController.text = "";
-                });
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color.fromARGB(255, 80, 173, 248),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Text(
-                  "Clear",
-                  style: TextStyle(color: Colors.white, fontSize: 16),
+              const SizedBox(width: 20),
+              InkWell(
+                onTap: () {
+                  setState(() {
+                    widget.inputController.text = "";
+                    widget.outputController.text = "";
+                  });
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color.fromARGB(255, 80, 173, 248),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Text(
+                    "Clear",
+                    style: TextStyle(color: Colors.white, fontSize: 16),
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
-      ],
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

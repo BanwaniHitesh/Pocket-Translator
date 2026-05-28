@@ -7,9 +7,8 @@ import 'package:provider/provider.dart';
 import 'package:pocket_translator/components/drop_down_menu.dart';
 
 class HomeScreen extends StatefulWidget {
-  final String api;
-
   const HomeScreen({super.key, required this.api});
+  final String api;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -38,38 +37,63 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, child) {
         return Scaffold(
           drawer: Drawer(
-            child: Consumer<HiveProvider>(
-              builder: (context, hiveProvider, child) {
-                return ListView(
-                  padding: EdgeInsets.zero,
-                  children: [
-                    const DrawerHeader(child: Text("History")),
-                    ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: hiveProvider.getHistory().length,
-                      itemBuilder: (context, index) {
-                        final historyItem = hiveProvider.getHistory()[index];
-                        return ListTile(
-                          title: Text(historyItem['input']),
-                          subtitle: Text(historyItem['output']),
-                          onTap: () {
-                            _inputController.text = historyItem['input'];
-                            _outputController.text = historyItem['output'];
-                            Navigator.pop(context);
-                          },
-                        );
-                      },
-                    ),
-                    ElevatedButton(
-                      onPressed: () {
-                        hiveProvider.clear();
-                      },
-                      child: const Text("Clear History"),
-                    ),
-                  ],
-                );
-              },
+            child: SafeArea(
+              child: Consumer<HiveProvider>(
+                builder: (context, hiveProvider, child) {
+                  return ListView(
+                    padding: EdgeInsets.zero,
+                    children: [
+                      SizedBox(
+                        height: 70,
+                        child: const DrawerHeader(
+                          child: Center(child: Text("History")),
+                        ),
+                      ),
+                      Container(
+                        decoration: BoxDecoration(
+                          border: BoxBorder.fromLTRB(
+                            bottom: BorderSide(
+                              color: Colors.black.withValues(alpha: 0.5),
+                            ),
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            Text("Api:"),
+                            Text(
+                              '"${widget.api}"',
+                              style: TextStyle(color: Colors.blue),
+                            ),
+                          ],
+                        ),
+                      ),
+                      ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: hiveProvider.getHistory().length,
+                        itemBuilder: (context, index) {
+                          final historyItem = hiveProvider.getHistory()[index];
+                          return ListTile(
+                            title: Text(historyItem['input']),
+                            subtitle: Text(historyItem['output']),
+                            onTap: () {
+                              _inputController.text = historyItem['input'];
+                              _outputController.text = historyItem['output'];
+                              Navigator.pop(context);
+                            },
+                          );
+                        },
+                      ),
+                      ElevatedButton(
+                        onPressed: () {
+                          hiveProvider.clear();
+                        },
+                        child: const Text("Clear History"),
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
           appBar: AppBar(
@@ -78,51 +102,53 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           body: ChangeNotifierProvider<LanguageProvider>(
             create: (_) => LanguageProvider(),
-            child: Column(
-              children: [
-                MyDropDownMenu(inputFocusNode: _inputFocusNode),
-                OrientationBuilder(
-                  builder: (orientationContext, _) {
-                    return orientation == Orientation.portrait
-                        ? PortraitLayout(
-                            api: widget.api,
-                            size: size,
-                            portraitContext: orientationContext,
-                            inputController: _inputController,
-                            outputController: _outputController,
-                            inputFocusNode: _inputFocusNode,
-                            selectedLanguageInput:
-                                Provider.of<LanguageProvider>(
-                                  orientationContext,
-                                  listen: true,
-                                ).selectedLanguageInput,
-                            selectedLanguageOutput:
-                                Provider.of<LanguageProvider>(
-                                  orientationContext,
-                                  listen: true,
-                                ).selectedLanguageOutput,
-                          )
-                        : LandscapeLayout(
-                            api: widget.api,
-                            size: size,
-                            landscapeContext: orientationContext,
-                            inputController: _inputController,
-                            outputController: _outputController,
-                            inputFocusNode: _inputFocusNode,
-                            selectedLanguageInput:
-                                Provider.of<LanguageProvider>(
-                                  orientationContext,
-                                  listen: true,
-                                ).selectedLanguageInput,
-                            selectedLanguageOutput:
-                                Provider.of<LanguageProvider>(
-                                  orientationContext,
-                                  listen: true,
-                                ).selectedLanguageOutput,
-                          );
-                  },
-                ),
-              ],
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  MyDropDownMenu(inputFocusNode: _inputFocusNode),
+                  OrientationBuilder(
+                    builder: (orientationContext, _) {
+                      return orientation == Orientation.portrait
+                          ? PortraitLayout(
+                              api: widget.api,
+                              size: size,
+                              portraitContext: orientationContext,
+                              inputController: _inputController,
+                              outputController: _outputController,
+                              inputFocusNode: _inputFocusNode,
+                              selectedLanguageInput:
+                                  Provider.of<LanguageProvider>(
+                                    orientationContext,
+                                    listen: true,
+                                  ).selectedLanguageInput,
+                              selectedLanguageOutput:
+                                  Provider.of<LanguageProvider>(
+                                    orientationContext,
+                                    listen: true,
+                                  ).selectedLanguageOutput,
+                            )
+                          : LandscapeLayout(
+                              api: widget.api,
+                              size: size,
+                              landscapeContext: orientationContext,
+                              inputController: _inputController,
+                              outputController: _outputController,
+                              inputFocusNode: _inputFocusNode,
+                              selectedLanguageInput:
+                                  Provider.of<LanguageProvider>(
+                                    orientationContext,
+                                    listen: true,
+                                  ).selectedLanguageInput,
+                              selectedLanguageOutput:
+                                  Provider.of<LanguageProvider>(
+                                    orientationContext,
+                                    listen: true,
+                                  ).selectedLanguageOutput,
+                            );
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         );

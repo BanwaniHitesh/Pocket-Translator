@@ -1,12 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:pocket_translator/screens/home_screen.dart';
+import 'package:http/http.dart' as http;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
   await Hive.openBox('HistoryBox');
   runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(debugShowCheckedModeBanner: false, home: ApiScreen());
+  }
 }
 
 class ApiScreen extends StatefulWidget {
@@ -47,34 +57,47 @@ class _ApiScreenState extends State<ApiScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
             ),
             child: const Text("Submit"),
-            onPressed: () {
+            onPressed: () async {
               if (api_controller.text.isEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text("Please enter a valid API endpoint."),
-                  ),
-                );
-                return;
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text("Please enter a valid API endpoint."),
+                    ),
+                  );
+                  return;
+                }
               }
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => HomeScreen(api: api_controller.text),
-                ),
-              );
+              try {
+                await http.post(
+                  Uri.parse(api_controller.text),
+                  headers: {'Content-Type': 'application/json'},
+                  body:
+                      '{"q": "Hello", "source": "en", "target": "en", "format": "text"}',
+                );
+                if (context.mounted) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          HomeScreen(api: api_controller.text),
+                    ),
+                  );
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text("Please enter a valid API endpoint."),
+                    ),
+                  );
+                  return;
+                }
+              }
             },
           ),
         ],
       ),
     );
-  }
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(debugShowCheckedModeBanner: false, home: ApiScreen());
   }
 }
