@@ -7,6 +7,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
   await Hive.openBox('HistoryBox');
+  await Hive.openBox('DarkModeBox');
   runApp(const MyApp());
 }
 
@@ -29,6 +30,7 @@ class ApiScreen extends StatefulWidget {
 class _ApiScreenState extends State<ApiScreen> {
   // ignore: non_constant_identifier_names
   final TextEditingController api_controller = TextEditingController();
+  // Future<bool> internetConnected = hasInternetConnection();
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +52,9 @@ class _ApiScreenState extends State<ApiScreen> {
             ),
           ),
           const SizedBox(height: 20),
+          // InternetConnectionChecker(
+          //   child: Text("Checking internet connection..."),
+          // ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.blue,

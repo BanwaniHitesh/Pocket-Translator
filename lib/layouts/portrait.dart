@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 class PortraitLayout extends StatefulWidget {
   const PortraitLayout({
     super.key,
+    required this.isDarkModeEnabled,
     required this.size,
     required this.portraitContext,
     required this.inputController,
@@ -19,6 +20,7 @@ class PortraitLayout extends StatefulWidget {
     required this.api,
   });
 
+  final bool isDarkModeEnabled;
   final String api;
   final Size size;
   final BuildContext portraitContext;
@@ -33,20 +35,28 @@ class PortraitLayout extends StatefulWidget {
 }
 
 class _PortraitLayoutState extends State<PortraitLayout> {
+  bool isButtonPressed = false;
+
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       child: Column(
         children: [
           NewTextField(
-            border: Border.all(color: Colors.grey),
+            border: Border.all(
+              color: widget.isDarkModeEnabled ? Colors.grey : Colors.black,
+            ),
+            textColor: widget.isDarkModeEnabled ? Colors.white : Colors.black,
             focusNode: widget.inputFocusNode,
             alignment: Alignment.bottomCenter,
             height: widget.size.height * 0.3,
             controller: widget.inputController,
             hintText: "Enter text",
             icon: IconButton(
-              icon: const Icon(Icons.mic),
+              icon: Icon(
+                Icons.mic,
+                color: widget.isDarkModeEnabled ? Colors.white : Colors.black,
+              ),
               onPressed: () async {
                 isListening = !isListening;
                 if (isListening) {
@@ -60,36 +70,45 @@ class _PortraitLayoutState extends State<PortraitLayout> {
               },
             ),
           ),
-      
+
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               InkWell(
-                onTap: () async {
-                  // await translate(_inputController.text);
-                  String translatedText = await translate(
-                    widget.api,
-                    widget.inputController.text,
-                    widget.selectedLanguageInput.split("_")[0],
-                    widget.selectedLanguageOutput.split("_")[0],
-                    widget.portraitContext,
-                  );
-                  setState(() {
-                    widget.outputController.text = translatedText;
-                  });
-                  await Provider.of<HiveProvider>(
-                    // ignore: use_build_context_synchronously
-                    context,
-                    listen: false,
-                  ).addToHistory(widget.inputController.text, translatedText);
-                },
+                onTap: isButtonPressed
+                    ? null
+                    : () async {
+                        // await translate(_inputController.text);
+                        String translatedText = await translate(
+                          widget.api,
+                          widget.inputController.text,
+                          widget.selectedLanguageInput.split("_")[0],
+                          widget.selectedLanguageOutput.split("_")[0],
+                          widget.portraitContext,
+                        );
+                        setState(() {
+                          isButtonPressed = true;
+                          widget.outputController.text = translatedText;
+                          isButtonPressed = false;
+                        });
+                        await Provider.of<HiveProvider>(
+                          // ignore: use_build_context_synchronously
+                          context,
+                          listen: false,
+                        ).addToHistory(
+                          widget.inputController.text,
+                          translatedText,
+                        );
+                      },
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color.fromARGB(255, 80, 173, 248),
+                    color: widget.isDarkModeEnabled
+                        ? Colors.grey[700]
+                        : Color.fromARGB(255, 80, 173, 248),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Text(
@@ -112,7 +131,9 @@ class _PortraitLayoutState extends State<PortraitLayout> {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color.fromARGB(255, 80, 173, 248),
+                    color: widget.isDarkModeEnabled
+                        ? Colors.grey[700]
+                        : Color.fromARGB(255, 80, 173, 248),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Text(
@@ -125,13 +146,19 @@ class _PortraitLayoutState extends State<PortraitLayout> {
           ),
           NewTextField(
             readOnly: true,
+            textColor: widget.isDarkModeEnabled ? Colors.white : Colors.black,
             height: widget.size.height * 0.3,
             alignment: Alignment.topCenter,
             controller: widget.outputController,
             hintText: "Output",
-            border: Border.all(color: Colors.grey),
+            border: Border.all(
+              color: widget.isDarkModeEnabled ? Colors.grey : Colors.black,
+            ),
             icon: IconButton(
-              icon: const Icon(Icons.volume_up),
+              icon: Icon(
+                Icons.volume_up,
+                color: widget.isDarkModeEnabled ? Colors.white : Colors.black,
+              ),
               onPressed: () async {
                 await speak(
                   widget.outputController.text,

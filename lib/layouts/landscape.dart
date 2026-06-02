@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 class LandscapeLayout extends StatefulWidget {
   const LandscapeLayout({
     super.key,
+    required this.isDarkModeEnabled,
     required this.api,
     required this.size,
     required this.landscapeContext,
@@ -18,6 +19,8 @@ class LandscapeLayout extends StatefulWidget {
     required this.selectedLanguageInput,
     required this.selectedLanguageOutput,
   });
+
+  final bool isDarkModeEnabled;
   final String api;
   final Size size;
   final BuildContext landscapeContext;
@@ -44,7 +47,12 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                 width: widget.size.width * 0.45 < 500
                     ? widget.size.width * 0.45
                     : 500,
-                border: Border.all(color: Colors.grey),
+                border: Border.all(
+                  color: widget.isDarkModeEnabled ? Colors.grey : Colors.black,
+                ),
+                textColor: widget.isDarkModeEnabled
+                    ? Colors.white
+                    : Colors.black,
                 focusNode: widget.inputFocusNode,
                 alignment: Alignment.bottomCenter,
                 height: widget.size.height * 0.3,
@@ -67,6 +75,9 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
               ),
               // const SizedBox(width: 20),
               NewTextField(
+                textColor: widget.isDarkModeEnabled
+                    ? Colors.white
+                    : Colors.black,
                 width: widget.size.width * 0.45 < 500
                     ? widget.size.width * 0.45
                     : 500,
@@ -75,9 +86,16 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                 alignment: Alignment.bottomCenter,
                 controller: widget.outputController,
                 hintText: "Output",
-                border: Border.all(color: Colors.grey),
+                border: Border.all(
+                  color: widget.isDarkModeEnabled ? Colors.grey : Colors.black,
+                ),
                 icon: IconButton(
-                  icon: const Icon(Icons.volume_up),
+                  icon: Icon(
+                    Icons.volume_up,
+                    color: widget.isDarkModeEnabled
+                        ? Colors.white
+                        : Colors.black,
+                  ),
                   onPressed: () async {
                     await speak(
                       widget.outputController.text,

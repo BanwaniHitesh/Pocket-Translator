@@ -12,6 +12,7 @@ class NewTextField extends StatefulWidget {
     required this.icon,
     this.focusNode,
     this.readOnly = false,
+    required this.textColor,
   });
   final AlignmentGeometry alignment;
   final TextEditingController controller;
@@ -22,6 +23,7 @@ class NewTextField extends StatefulWidget {
   final bool readOnly;
   final BoxBorder border;
   final double? width;
+  final Color textColor;
 
   @override
   State<NewTextField> createState() => _NewTextFieldState();
@@ -53,8 +55,10 @@ class _NewTextFieldState extends State<NewTextField> {
               focusNode: widget.focusNode,
               maxLines: null,
               controller: widget.controller,
+              style: TextStyle(color: widget.textColor),
               decoration: InputDecoration(
                 hintText: widget.hintText,
+                hintStyle: TextStyle(color: widget.textColor.withAlpha(150)),
                 border: InputBorder.none,
                 suffixIcon: widget.icon,
               ),

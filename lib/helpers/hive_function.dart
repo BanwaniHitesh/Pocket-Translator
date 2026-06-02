@@ -9,6 +9,11 @@ class HiveProvider extends ChangeNotifier {
         .toList();
   }
 
+  Future<void> removeHistoryItem(int index) async {
+    await historyBox.deleteAt(index);
+    notifyListeners();
+  }
+
   Future<void> clear() async {
     await historyBox.clear();
     notifyListeners();
