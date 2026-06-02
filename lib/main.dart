@@ -30,7 +30,6 @@ class ApiScreen extends StatefulWidget {
 class _ApiScreenState extends State<ApiScreen> {
   // ignore: non_constant_identifier_names
   final TextEditingController api_controller = TextEditingController();
-  // Future<bool> internetConnected = hasInternetConnection();
 
   @override
   Widget build(BuildContext context) {
@@ -52,9 +51,6 @@ class _ApiScreenState extends State<ApiScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          // InternetConnectionChecker(
-          //   child: Text("Checking internet connection..."),
-          // ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.blue,
@@ -93,7 +89,9 @@ class _ApiScreenState extends State<ApiScreen> {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text("Please enter a valid API endpoint."),
+                      content: Text(
+                        "Please enter a valid API or check your internet connection.",
+                      ),
                     ),
                   );
                   return;

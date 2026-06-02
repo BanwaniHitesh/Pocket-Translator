@@ -204,21 +204,26 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           Visibility(
                             visible: hiveProvider.getHistory().isNotEmpty,
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: darkTheme
-                                    ? Colors.grey[700]
-                                    : Colors.blue,
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 40,
-                                  vertical: 15,
+                            child: Column(
+                              children: [
+                                SizedBox(height: 20),
+                                ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: darkTheme
+                                        ? Colors.grey[700]
+                                        : Colors.blue,
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 40,
+                                      vertical: 15,
+                                    ),
+                                  ),
+                                  onPressed: () {
+                                    hiveProvider.clear();
+                                  },
+                                  child: const Text("Clear History"),
                                 ),
-                              ),
-                              onPressed: () {
-                                hiveProvider.clear();
-                              },
-                              child: const Text("Clear History"),
+                              ],
                             ),
                           ),
                         ],
