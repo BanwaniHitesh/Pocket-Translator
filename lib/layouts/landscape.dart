@@ -10,7 +10,7 @@ class LandscapeLayout extends StatefulWidget {
   const LandscapeLayout({
     super.key,
     required this.isDarkModeEnabled,
-    required this.api,
+    // required this.api,
     required this.size,
     required this.landscapeContext,
     required this.inputController,
@@ -20,8 +20,8 @@ class LandscapeLayout extends StatefulWidget {
     required this.selectedLanguageOutput,
   });
 
+  // final String api;
   final bool isDarkModeEnabled;
-  final String api;
   final Size size;
   final BuildContext landscapeContext;
   final TextEditingController inputController;
@@ -115,8 +115,8 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                 onLongPress: () {},
                 onTap: () async {
                   // await translate(_inputController.text);
-                  String translatedText = await translate(
-                    widget.api,
+                  String translatedText = await TranslationService().translate(
+                    // widget.api,
                     widget.inputController.text,
                     widget.selectedLanguageInput.split("_")[0],
                     widget.selectedLanguageOutput.split("_")[0],
@@ -126,6 +126,7 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                     widget.outputController.text = translatedText;
                   });
                   await Provider.of<HiveProvider>(
+                    // ignore: use_build_context_synchronously
                     context,
                     listen: false,
                   ).addToHistory(widget.inputController.text, translatedText);
@@ -175,111 +176,3 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
     );
   }
 }
-
-
-
-// Widget buildLandscapeLayout(Size size, BuildContext landscapeContext, TextEditingController inputController, TextEditingController outputController, FocusNode inputFocusNode) {
-//     return Column(
-//       children: [
-//         Row(
-//           mainAxisAlignment: MainAxisAlignment.center,
-//           children: [
-//             NewTextField(
-//               width: size.width * 0.45 < 500 ? size.width * 0.45 : 500,
-//               border: Border.all(color: Colors.grey),
-//               focusNode: inputFocusNode,
-//               alignment: Alignment.bottomCenter,
-//               height: size.height * 0.3,
-//               controller: inputController,
-//               hintText: "Enter text",
-//               icon: IconButton(
-//                 icon: const Icon(Icons.mic),
-//                 onPressed: () async {
-//                   isListening = !isListening;
-//                   if (isListening) {
-//                     inputController.text = await turnOnMic(
-//                       _selectedLanguageInput,
-//                       landscapeContext,
-//                     );
-//                   } else {
-//                     turnOffMic();
-//                   }
-//                 },
-//               ),
-//             ),
-//             // const SizedBox(width: 20),
-//             NewTextField(
-//               width: size.width * 0.45 < 500 ? size.width * 0.45 : 500,
-//               readOnly: true,
-//               height: size.height * 0.3,
-//               alignment: Alignment.bottomCenter,
-//               controller: outputController,
-//               hintText: "Output",
-//               border: Border.all(color: Colors.grey),
-//               icon: IconButton(
-//                 icon: const Icon(Icons.volume_up),
-//                 onPressed: () {
-//                   speak(outputController.text, _selectedLanguageOutput);
-//                 },
-//               ),
-//             ),
-//           ],
-//         ),
-//         Row(
-//           mainAxisAlignment: MainAxisAlignment.center,
-//           children: [
-//             InkWell(
-//               onTap: () async {
-//                 // await translate(_inputController.text);
-//                 String translatedText = await translate(
-//                   inputController.text,
-//                   _selectedLanguageInput.split("_")[0],
-//                   _selectedLanguageOutput.split("_")[0],
-//                 );
-//                 setState(() {
-//                   outputController.text = translatedText;
-//                 });
-//               },
-//               child: Container(
-//                 padding: const EdgeInsets.symmetric(
-//                   horizontal: 20,
-//                   vertical: 10,
-//                 ),
-//                 decoration: BoxDecoration(
-//                   color: const Color.fromARGB(255, 80, 173, 248),
-//                   borderRadius: BorderRadius.circular(10),
-//                 ),
-//                 child: const Text(
-//                   "Translate",
-//                   style: TextStyle(color: Colors.white, fontSize: 16),
-//                 ),
-//               ),
-//             ),
-//             const SizedBox(width: 20),
-//             InkWell(
-//               onTap: () {
-//                 setState(() {
-//                   _inputController.text = "";
-//                   _outputController.text = "";
-//                 });
-//               },
-//               child: Container(
-//                 padding: const EdgeInsets.symmetric(
-//                   horizontal: 20,
-//                   vertical: 10,
-//                 ),
-//                 decoration: BoxDecoration(
-//                   color: const Color.fromARGB(255, 80, 173, 248),
-//                   borderRadius: BorderRadius.circular(10),
-//                 ),
-//                 child: const Text(
-//                   "Clear",
-//                   style: TextStyle(color: Colors.white, fontSize: 16),
-//                 ),
-//               ),
-//             ),
-//           ],
-//         ),
-//       ],
-//     );
-//   }

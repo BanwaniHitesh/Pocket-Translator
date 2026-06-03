@@ -17,11 +17,11 @@ class PortraitLayout extends StatefulWidget {
     required this.inputFocusNode,
     required this.selectedLanguageInput,
     required this.selectedLanguageOutput,
-    required this.api,
+    // required this.api,
   });
 
   final bool isDarkModeEnabled;
-  final String api;
+  // final String api;
   final Size size;
   final BuildContext portraitContext;
   final TextEditingController inputController;
@@ -79,13 +79,13 @@ class _PortraitLayoutState extends State<PortraitLayout> {
                     ? null
                     : () async {
                         // await translate(_inputController.text);
-                        String translatedText = await translate(
-                          widget.api,
-                          widget.inputController.text,
-                          widget.selectedLanguageInput.split("_")[0],
-                          widget.selectedLanguageOutput.split("_")[0],
-                          widget.portraitContext,
-                        );
+                        String translatedText = await TranslationService()
+                            .translate(
+                              widget.inputController.text,
+                              widget.selectedLanguageInput.split("_")[0],
+                              widget.selectedLanguageOutput.split("_")[0],
+                              widget.portraitContext,
+                            );
                         setState(() {
                           isButtonPressed = true;
                           widget.outputController.text = translatedText;

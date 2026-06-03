@@ -6,10 +6,11 @@ import 'package:flutter/material.dart';
 bool micPermissionGranted = false;
 bool isListening = false;
 bool available = false;
-stt.SpeechToText? speech;
+bool snackbarShown = false;
+late stt.SpeechToText speech;
 
 Future<void> micInitialize() async {
-  available = await speech!.initialize();
+  available = await speech.initialize();
 }
 
 Future<void> micPermission(BuildContext context) async {
@@ -49,8 +50,6 @@ Future<void> micPermission(BuildContext context) async {
   }
 }
 
-bool snackbarShown = false;
-
 Future<String> turnOnMic(String inputLanguage, BuildContext context) async {
   String recognizedWords = "";
   if (!micPermissionGranted) {
@@ -63,7 +62,7 @@ Future<String> turnOnMic(String inputLanguage, BuildContext context) async {
       ).showSnackBar(const SnackBar(content: Text("listening...")));
     }
     // Start listening for speech input
-    await speech!.listen(
+    await speech.listen(
       onResult: (result) {
         recognizedWords = result.recognizedWords;
       },
@@ -84,7 +83,5 @@ Future<String> turnOnMic(String inputLanguage, BuildContext context) async {
 
 Future<void> turnOffMic() async {
   debugPrint("Stopping speech recognition...");
-  if (speech != null) {
-    await speech!.stop();
-  }
+  await speech.stop();
 }

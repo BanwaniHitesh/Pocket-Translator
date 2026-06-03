@@ -8,8 +8,7 @@ import 'package:pocket_translator/components/drop_down_menu.dart';
 import 'package:pocket_translator/helpers/dark_theme.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.api});
-  final String api;
+  const HomeScreen({super.key});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -88,35 +87,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ).toggleDarkMode();
                                     });
                                   },
-                                ),
-                              ],
-                            ),
-                          ),
-                          Container(
-                            decoration: BoxDecoration(
-                              border: BoxBorder.fromLTRB(
-                                bottom: BorderSide(
-                                  color: darkTheme
-                                      ? Colors.white.withValues(alpha: 0.5)
-                                      : Colors.black.withValues(alpha: 0.5),
-                                ),
-                              ),
-                            ),
-                            child: Column(
-                              children: [
-                                Text(
-                                  "Api:",
-                                  style: TextStyle(
-                                    color: darkTheme
-                                        ? Colors.white
-                                        : Colors.black,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15,
-                                  ),
-                                ),
-                                Text(
-                                  '"${widget.api}"',
-                                  style: TextStyle(color: Colors.blue),
                                 ),
                               ],
                             ),
@@ -251,7 +221,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           return orientation == Orientation.portrait
                               ? PortraitLayout(
                                   isDarkModeEnabled: darkTheme,
-                                  api: widget.api,
+                                  // api: widget.api,
                                   size: size,
                                   portraitContext: orientationContext,
                                   inputController: _inputController,
@@ -270,7 +240,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 )
                               : LandscapeLayout(
                                   isDarkModeEnabled: darkTheme,
-                                  api: widget.api,
+                                  // api: widget.api,
                                   size: size,
                                   landscapeContext: orientationContext,
                                   inputController: _inputController,
