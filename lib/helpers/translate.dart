@@ -1,60 +1,58 @@
 import 'package:flutter/material.dart';
-import 'package:google_generative_ai/google_generative_ai.dart';
+// import 'package:google_generative_ai/google_generative_ai.dart';
+import 'package:google_mlkit_translation/google_mlkit_translation.dart';
+// import 'package:internet_connection_checker/internet_connection_checker.dart';
 
-class TranslationService {
-  late final GenerativeModel _model;
+class NewTranslationService {
+  final _modelManager = OnDeviceTranslatorModelManager();
 
-  TranslationService() {
-    const apiKey = String.fromEnvironment('GOOGLE_API_KEY');
-    if (apiKey.isEmpty) {
-      throw Exception(
-        'Google API key is not set. Please set the GOOGLE_API_KEY environment variable.',
-      );
-    }
-    _model = GenerativeModel(
-      model: 'gemini-2.5-flash',
-      apiKey: apiKey,
-      generationConfig: GenerationConfig(temperature: 0.1, topP: 0.2),
-      systemInstruction: Content.system(
-        "You are a helpful and precise assistant for translating text. Translate the given text to the target language while preserving the original meaning and context. Provide accurate translations that maintain the tone and style of the source text.",
-      ),
-    );
-  }
-  Future<String> translate(
-    // String api,
+  void translate(
     String text,
-    String? source,
-    String? target,
+    TranslateLanguage sourceLanguage,
+    TranslateLanguage targetLanguage,
     BuildContext context,
+    void Function(String) onResult,
   ) async {
-    if (context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text("Translating...")));
-    }
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
     try {
-      final prompt =
-          "Translate the following text from ${source ?? 'the source language'} to ${target ?? 'the target language'}: $text";
-      final content = [Content.text(prompt)];
-
-      final response = await _model.generateContent(content);
-      if (response.text == null || response.text!.isEmpty) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Translation failed: No response from the model."),
-            ),
-          );
-        }
-      }
-      return response.text ?? "Translation failed: No response from the model.";
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Translation failed please try again.")),
+      bool isSourceDownloaded = await _modelManager.isModelDownloaded(
+        sourceLanguage.bcpCode,
+      );
+      if (!isSourceDownloaded) {
+        scaffoldMessenger.showSnackBar(
+          SnackBar(content: Text('Downloading language')),
+        );
+        await _modelManager.downloadModel(
+          sourceLanguage.bcpCode,
+          isWifiRequired: false,
         );
       }
-      return "";
+      bool isTargetDownloaded = await _modelManager.isModelDownloaded(
+        targetLanguage.bcpCode,
+      );
+      if (!isTargetDownloaded) {
+        scaffoldMessenger.showSnackBar(
+          SnackBar(content: Text('Downloading language')),
+        );
+        await _modelManager.downloadModel(
+          targetLanguage.bcpCode,
+          isWifiRequired: false,
+        );
+      }
+
+      final transaltor = OnDeviceTranslator(
+        sourceLanguage: sourceLanguage,
+        targetLanguage: targetLanguage,
+      );
+      final String result = await transaltor.translateText(text);
+      onResult(result);
+      await transaltor.close();
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text("Something went wrong")));
+      }
     }
   }
 }

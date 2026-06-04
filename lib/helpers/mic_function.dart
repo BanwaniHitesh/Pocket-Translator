@@ -50,8 +50,11 @@ Future<void> micPermission(BuildContext context) async {
   }
 }
 
-Future<String> turnOnMic(String inputLanguage, BuildContext context) async {
-  String recognizedWords = "";
+Future<void> turnOnMic(
+  String inputLanguage,
+  BuildContext context,
+  void Function(String) onSpeechRecognized,
+) async {
   if (!micPermissionGranted) {
     await micPermission(context);
   }
@@ -64,7 +67,7 @@ Future<String> turnOnMic(String inputLanguage, BuildContext context) async {
     // Start listening for speech input
     await speech.listen(
       onResult: (result) {
-        recognizedWords = result.recognizedWords;
+        onSpeechRecognized(result.recognizedWords);
       },
       listenOptions: stt.SpeechListenOptions(
         localeId: inputLanguage,
@@ -78,10 +81,8 @@ Future<String> turnOnMic(String inputLanguage, BuildContext context) async {
       );
     }
   }
-  return recognizedWords;
 }
 
 Future<void> turnOffMic() async {
-  debugPrint("Stopping speech recognition...");
   await speech.stop();
 }

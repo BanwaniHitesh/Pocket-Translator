@@ -1,53 +1,51 @@
 import 'package:flutter/material.dart';
+import 'package:google_mlkit_translation/google_mlkit_translation.dart';
 import 'package:provider/provider.dart';
 import 'package:pocket_translator/helpers/language_provider.dart';
 
-Map<String, String> languageMap = {
-  "sq_AL": "Albanian",
-  "ar_SA": "Arabic",
-  "az_AZ": "Azerbaijani",
-  "eu_EU": "Basque",
-  "bn_BD": "Bengali",
-  "bg_BG": "Bulgarian",
-  "ca_ES": "Catalan",
-  "zh_CN": "Chinese",
-  "cs_CZ": "Czech",
-  "nl_NL": "Dutch",
-  "da_DK": "Danish",
-  "en_US": "English",
-  "et_EE": "Estonian",
-  "fr_FR": "French",
-  "gl_ES": "Galician",
-  "de_DE": "German",
-  "el_GR": "Greek",
-  "he_IL": "Hebrew",
-  "hu_HU": "Hungarian",
-  "hi_IN": "Hindi",
-  "id_ID": "Indonesian",
-  "ga_IE": "Irish",
-  "it_IT": "Italian",
-  "ja_JP": "Japanese",
-  "ko_KR": "Korean",
-  "ky_KG": "Kyrgyz",
-  "lv_LV": "Latvian",
-  "lt_LT": "Lithuanian",
-  "ms_MY": "Malay",
-  "nb_NO": "Norwegian",
-  "fa_IR": "Persian",
-  "pl_PL": "Polish",
-  "pt_PT": "Portuguese",
-  "ro_RO": "Romanian",
-  "ru_RU": "Russian",
-  "sk_SK": "Slovak",
-  "sl_SI": "Slovenian",
-  "es_ES": "Spanish",
-  "sv_SE": "Swedish",
-  "tl_PH": "Tagalog",
-  "th_TH": "Thai",
-  "tr_TR": "Turkish",
-  "uk_UA": "Ukrainian",
-  "ur_PK": "Urdu",
-  "vi_VN": "Vietnamese",
+Map<TranslateLanguage, String> newLanguageMap = {
+  TranslateLanguage.albanian: "sq_AL",
+  TranslateLanguage.arabic: "ar_SA",
+  TranslateLanguage.bengali: "bn_BD",
+  TranslateLanguage.bulgarian: "bg_BG",
+  TranslateLanguage.catalan: "ca_ES",
+  TranslateLanguage.chinese: "zh_CN",
+  TranslateLanguage.czech: "cs_CZ",
+  TranslateLanguage.dutch: "nl_NL",
+  TranslateLanguage.danish: "da_DK",
+  TranslateLanguage.english: "en_US",
+  TranslateLanguage.estonian: "et_EE",
+  TranslateLanguage.french: "fr_FR",
+  TranslateLanguage.galician: "gl_ES",
+  TranslateLanguage.german: "de_DE",
+  TranslateLanguage.greek: "el_GR",
+  TranslateLanguage.hebrew: "he_IL",
+  TranslateLanguage.hungarian: "hu_HU",
+  TranslateLanguage.hindi: "hi_IN",
+  TranslateLanguage.indonesian: "id_ID",
+  TranslateLanguage.irish: "ga_IE",
+  TranslateLanguage.italian: "it_IT",
+  TranslateLanguage.japanese: "ja_JP",
+  TranslateLanguage.korean: "ko_KR",
+  TranslateLanguage.latvian: "lv_LV",
+  TranslateLanguage.lithuanian: "lt_LT",
+  TranslateLanguage.malay: "ms_MY",
+  TranslateLanguage.norwegian: "nb_NO",
+  TranslateLanguage.persian: "fa_IR",
+  TranslateLanguage.polish: "pl_PL",
+  TranslateLanguage.portuguese: "pt_PT",
+  TranslateLanguage.romanian: "ro_RO",
+  TranslateLanguage.russian: "ru_RU",
+  TranslateLanguage.slovak: "sk_SK",
+  TranslateLanguage.slovenian: "sl_SI",
+  TranslateLanguage.spanish: "es_ES",
+  TranslateLanguage.swedish: "sv_SE",
+  TranslateLanguage.tagalog: "tl_PH",
+  TranslateLanguage.thai: "th_TH",
+  TranslateLanguage.turkish: "tr_TR",
+  TranslateLanguage.ukrainian: "uk_UA",
+  TranslateLanguage.urdu: "ur_PK",
+  TranslateLanguage.vietnamese: "vi_VN",
 };
 
 class MyDropDownMenu extends StatefulWidget {
@@ -64,8 +62,8 @@ class MyDropDownMenu extends StatefulWidget {
 }
 
 class _MyDropDownMenuState extends State<MyDropDownMenu> {
-  String? selectedLanguageInput = "en_US";
-  String? selectedLanguageOutput = "es_ES";
+  TranslateLanguage? selectedLanguageInput = TranslateLanguage.english;
+  TranslateLanguage? selectedLanguageOutput = TranslateLanguage.spanish;
 
   @override
   Widget build(BuildContext context) {
@@ -76,14 +74,19 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
           dropdownColor: widget.isDarkModeEnabled
               ? Colors.grey[850]
               : Colors.white,
-          style: TextStyle(
-            color: widget.isDarkModeEnabled ? Colors.white : Colors.black,
-          ),
-          items: languageMap.entries
+
+          items: newLanguageMap.entries
               .map(
-                (entry) => DropdownMenuItem(
+                (entry) => DropdownMenuItem<TranslateLanguage>(
                   value: entry.key,
-                  child: Text(entry.value),
+                  child: Text(
+                    entry.key.toString().split(".")[1],
+                    style: TextStyle(
+                      color: widget.isDarkModeEnabled
+                          ? Colors.white
+                          : Colors.black,
+                    ),
+                  ),
                 ),
               )
               .toList(),
@@ -94,7 +97,7 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
             Provider.of<LanguageProvider>(
               context,
               listen: false,
-            ).setSelectedLanguageInput(value ?? "en_US");
+            ).setSelectedLanguageInput(value ?? TranslateLanguage.english);
             widget.inputFocusNode.requestFocus();
           },
           value: selectedLanguageInput,
@@ -107,16 +110,18 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
           ),
           onTap: () {
             setState(() {
-              String? temp = selectedLanguageInput;
+              TranslateLanguage? temp = selectedLanguageInput;
               Provider.of<LanguageProvider>(
                 context,
                 listen: false,
-              ).setSelectedLanguageInput(selectedLanguageOutput ?? "en_US");
+              ).setSelectedLanguageInput(
+                selectedLanguageOutput ?? TranslateLanguage.english,
+              );
               selectedLanguageInput = selectedLanguageOutput;
               Provider.of<LanguageProvider>(
                 context,
                 listen: false,
-              ).setSelectedLanguageOutput(temp ?? "en_US");
+              ).setSelectedLanguageOutput(temp ?? TranslateLanguage.english);
               selectedLanguageOutput = temp;
             });
           },
@@ -125,15 +130,12 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
           dropdownColor: widget.isDarkModeEnabled
               ? Colors.grey[850]
               : Colors.white,
-          style: TextStyle(
-            color: widget.isDarkModeEnabled ? Colors.white : Colors.black,
-          ),
-          items: languageMap.entries
+          items: newLanguageMap.entries
               .map(
-                (entry) => DropdownMenuItem(
+                (entry) => DropdownMenuItem<TranslateLanguage>(
                   value: entry.key,
                   child: Text(
-                    entry.value,
+                    entry.key.toString().split(".")[1],
                     style: TextStyle(
                       color: widget.isDarkModeEnabled
                           ? Colors.white
@@ -150,7 +152,7 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
             Provider.of<LanguageProvider>(
               context,
               listen: false,
-            ).setSelectedLanguageOutput(value ?? "hi_IN");
+            ).setSelectedLanguageOutput(value ?? TranslateLanguage.hindi);
             widget.inputFocusNode.requestFocus();
           },
           value: selectedLanguageOutput,

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:google_mlkit_translation/google_mlkit_translation.dart';
+import 'package:pocket_translator/components/drop_down_menu.dart';
 import 'package:pocket_translator/components/input_output_text_field.dart';
 import 'package:pocket_translator/helpers/translate.dart';
 import 'package:pocket_translator/helpers/speak_function.dart';
@@ -27,8 +29,8 @@ class PortraitLayout extends StatefulWidget {
   final TextEditingController inputController;
   final TextEditingController outputController;
   final FocusNode inputFocusNode;
-  final String selectedLanguageInput;
-  final String selectedLanguageOutput;
+  final TranslateLanguage selectedLanguageInput;
+  final TranslateLanguage selectedLanguageOutput;
 
   @override
   State<PortraitLayout> createState() => _PortraitLayoutState();
@@ -36,6 +38,8 @@ class PortraitLayout extends StatefulWidget {
 
 class _PortraitLayoutState extends State<PortraitLayout> {
   bool isButtonPressed = false;
+  bool isListening = false;
+  String allLanguages = " ";
 
   @override
   Widget build(BuildContext context) {
@@ -60,9 +64,14 @@ class _PortraitLayoutState extends State<PortraitLayout> {
               onPressed: () async {
                 isListening = !isListening;
                 if (isListening) {
-                  widget.inputController.text = await turnOnMic(
-                    widget.selectedLanguageInput,
+                  await turnOnMic(
+                    widget.selectedLanguageInput.bcpCode,
                     widget.portraitContext,
+                    (text) {
+                      setState(() {
+                        widget.inputController.text = text;
+                      });
+                    },
                   );
                 } else {
                   turnOffMic();
@@ -71,6 +80,7 @@ class _PortraitLayoutState extends State<PortraitLayout> {
             ),
           ),
 
+          // Container(child: Text('$allLanguages')),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -79,25 +89,30 @@ class _PortraitLayoutState extends State<PortraitLayout> {
                     ? null
                     : () async {
                         // await translate(_inputController.text);
-                        String translatedText = await TranslationService()
-                            .translate(
-                              widget.inputController.text,
-                              widget.selectedLanguageInput.split("_")[0],
-                              widget.selectedLanguageOutput.split("_")[0],
-                              widget.portraitContext,
-                            );
-                        setState(() {
-                          isButtonPressed = true;
-                          widget.outputController.text = translatedText;
-                          isButtonPressed = false;
-                        });
-                        await Provider.of<HiveProvider>(
-                          // ignore: use_build_context_synchronously
-                          context,
-                          listen: false,
-                        ).addToHistory(
+                        String translatedText = "";
+                        // await translate(_inputController.text);
+                        NewTranslationService().translate(
+                          // widget.api,
                           widget.inputController.text,
-                          translatedText,
+                          widget.selectedLanguageInput,
+                          widget.selectedLanguageOutput,
+                          widget.portraitContext,
+                          (text) async {
+                            setState(() {
+                              isButtonPressed = true;
+                              translatedText = text;
+                              widget.outputController.text = text;
+                              isButtonPressed = false;
+                            });
+                            await Provider.of<HiveProvider>(
+                              // ignore: use_build_context_synchronously
+                              context,
+                              listen: false,
+                            ).addToHistory(
+                              widget.inputController.text,
+                              translatedText,
+                            );
+                          },
                         );
                       },
                 child: Container(
@@ -162,7 +177,7 @@ class _PortraitLayoutState extends State<PortraitLayout> {
               onPressed: () async {
                 await speak(
                   widget.outputController.text,
-                  widget.selectedLanguageOutput,
+                  newLanguageMap[(widget.selectedLanguageOutput)] ?? "en_US",
                   widget.portraitContext,
                 );
               },

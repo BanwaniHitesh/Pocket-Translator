@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:google_mlkit_translation/google_mlkit_translation.dart';
 
 class LanguageProvider extends ChangeNotifier {
-  String _selectedLanguageInput = "en_US";
-  String _selectedLanguageOutput = "es_ES";
+  TranslateLanguage _selectedLanguageInput = TranslateLanguage.english;
+  TranslateLanguage _selectedLanguageOutput = TranslateLanguage.spanish;
 
-  String get selectedLanguageInput => _selectedLanguageInput;
-  String get selectedLanguageOutput => _selectedLanguageOutput;
+  TranslateLanguage get selectedLanguageInput => _selectedLanguageInput;
+  TranslateLanguage get selectedLanguageOutput => _selectedLanguageOutput;
 
-  void setSelectedLanguageInput(String value) {
+  void setSelectedLanguageInput(TranslateLanguage value) {
     _selectedLanguageInput = value;
     notifyListeners();
   }
 
-  void setSelectedLanguageOutput(String value) {
+  void setSelectedLanguageOutput(TranslateLanguage value) {
     _selectedLanguageOutput = value;
     notifyListeners();
   }

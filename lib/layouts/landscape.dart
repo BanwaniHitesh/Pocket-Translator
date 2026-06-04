@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_mlkit_translation/google_mlkit_translation.dart';
 import 'package:pocket_translator/components/input_output_text_field.dart';
 import 'package:pocket_translator/helpers/translate.dart';
 import 'package:pocket_translator/helpers/speak_function.dart';
@@ -27,8 +28,8 @@ class LandscapeLayout extends StatefulWidget {
   final TextEditingController inputController;
   final TextEditingController outputController;
   final FocusNode inputFocusNode;
-  final String selectedLanguageInput;
-  final String selectedLanguageOutput;
+  final TranslateLanguage selectedLanguageInput;
+  final TranslateLanguage selectedLanguageOutput;
 
   @override
   State<LandscapeLayout> createState() => _LandscapeLayoutState();
@@ -63,9 +64,14 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                   onPressed: () async {
                     isListening = !isListening;
                     if (isListening) {
-                      widget.inputController.text = await turnOnMic(
-                        widget.selectedLanguageInput,
+                      await turnOnMic(
+                        widget.selectedLanguageInput.bcpCode,
                         widget.landscapeContext,
+                        (text) {
+                          setState(() {
+                            widget.inputController.text = text;
+                          });
+                        },
                       );
                     } else {
                       turnOffMic();
@@ -99,7 +105,7 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                   onPressed: () async {
                     await speak(
                       widget.outputController.text,
-                      widget.selectedLanguageOutput,
+                      widget.selectedLanguageOutput.bcpCode,
                       widget.landscapeContext,
                     );
                   },
@@ -114,17 +120,22 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                 onDoubleTap: () {},
                 onLongPress: () {},
                 onTap: () async {
+                  String translatedText = "";
                   // await translate(_inputController.text);
-                  String translatedText = await TranslationService().translate(
+                  NewTranslationService().translate(
                     // widget.api,
                     widget.inputController.text,
-                    widget.selectedLanguageInput.split("_")[0],
-                    widget.selectedLanguageOutput.split("_")[0],
+                    widget.selectedLanguageInput,
+                    widget.selectedLanguageOutput,
                     widget.landscapeContext,
+                    (text) {
+                      setState(() {
+                        translatedText = text;
+                        widget.outputController.text = text;
+                      });
+                    },
                   );
-                  setState(() {
-                    widget.outputController.text = translatedText;
-                  });
+
                   await Provider.of<HiveProvider>(
                     // ignore: use_build_context_synchronously
                     context,
