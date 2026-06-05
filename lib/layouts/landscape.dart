@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_mlkit_translation/google_mlkit_translation.dart';
+import 'package:pocket_translator/components/drop_down_menu.dart';
 import 'package:pocket_translator/components/input_output_text_field.dart';
+import 'package:pocket_translator/helpers/debouncer.dart';
 import 'package:pocket_translator/helpers/translate.dart';
 import 'package:pocket_translator/helpers/speak_function.dart';
 import 'package:pocket_translator/helpers/mic_function.dart';
@@ -36,31 +38,84 @@ class LandscapeLayout extends StatefulWidget {
 }
 
 class _LandscapeLayoutState extends State<LandscapeLayout> {
+  bool isButtonPressed = false;
+  bool isListening = false;
+  String allLanguages = " ";
+  final Debouncer debouncer = Debouncer(milliSeconds: 2000);
+
+  void translateAutomatically() {
+    debouncer.run(() {
+      if (widget.inputController.text.isNotEmpty) {
+        // print(widget.inputController.value);
+        // await translate(_inputController.text);
+        NewTranslationService().translate(
+          // widget.api,
+          widget.inputController.text,
+          widget.selectedLanguageInput,
+          widget.selectedLanguageOutput,
+          widget.landscapeContext,
+          (text) async {
+            setState(() {
+              widget.outputController.text = text;
+            });
+          },
+        );
+      } else {
+        setState(() {
+          widget.outputController.text = '';
+        });
+      }
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.inputController.addListener(translateAutomatically);
+  }
+
+  @override
+  void dispose() {
+    widget.inputController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       child: Column(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              NewTextField(
-                width: widget.size.width * 0.45 < 500
-                    ? widget.size.width * 0.45
-                    : 500,
-                border: Border.all(
-                  color: widget.isDarkModeEnabled ? Colors.grey : Colors.black,
+          NewTextField(
+            border: Border.all(
+              color: widget.isDarkModeEnabled ? Colors.grey : Colors.black,
+            ),
+            textColor: widget.isDarkModeEnabled ? Colors.white : Colors.black,
+            focusNode: widget.inputFocusNode,
+            alignment: Alignment.bottomCenter,
+            height: widget.size.height * 0.3,
+            controller: widget.inputController,
+            hintText: "Enter text",
+            icon: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  onPressed: () {
+                    widget.inputController.text = '';
+                  },
+                  icon: Icon(
+                    Icons.cancel,
+                    color: widget.isDarkModeEnabled
+                        ? Colors.white
+                        : Colors.black,
+                  ),
                 ),
-                textColor: widget.isDarkModeEnabled
-                    ? Colors.white
-                    : Colors.black,
-                focusNode: widget.inputFocusNode,
-                alignment: Alignment.bottomCenter,
-                height: widget.size.height * 0.3,
-                controller: widget.inputController,
-                hintText: "Enter text",
-                icon: IconButton(
-                  icon: const Icon(Icons.mic),
+                IconButton(
+                  icon: Icon(
+                    Icons.mic,
+                    color: widget.isDarkModeEnabled
+                        ? Colors.white
+                        : Colors.black,
+                  ),
                   onPressed: () async {
                     isListening = !isListening;
                     if (isListening) {
@@ -78,77 +133,40 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                     }
                   },
                 ),
-              ),
-              // const SizedBox(width: 20),
-              NewTextField(
-                textColor: widget.isDarkModeEnabled
-                    ? Colors.white
-                    : Colors.black,
-                width: widget.size.width * 0.45 < 500
-                    ? widget.size.width * 0.45
-                    : 500,
-                readOnly: true,
-                height: widget.size.height * 0.3,
-                alignment: Alignment.bottomCenter,
-                controller: widget.outputController,
-                hintText: "Output",
-                border: Border.all(
-                  color: widget.isDarkModeEnabled ? Colors.grey : Colors.black,
-                ),
-                icon: IconButton(
-                  icon: Icon(
-                    Icons.volume_up,
-                    color: widget.isDarkModeEnabled
-                        ? Colors.white
-                        : Colors.black,
-                  ),
-                  onPressed: () async {
-                    await speak(
-                      widget.outputController.text,
-                      widget.selectedLanguageOutput.bcpCode,
-                      widget.landscapeContext,
-                    );
-                  },
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               InkWell(
-                onDoubleTap: () {},
-                onLongPress: () {},
-                onTap: () async {
-                  String translatedText = "";
-                  // await translate(_inputController.text);
-                  NewTranslationService().translate(
-                    // widget.api,
-                    widget.inputController.text,
-                    widget.selectedLanguageInput,
-                    widget.selectedLanguageOutput,
-                    widget.landscapeContext,
-                    (text) {
-                      setState(() {
-                        translatedText = text;
-                        widget.outputController.text = text;
-                      });
-                    },
-                  );
-
-                  await Provider.of<HiveProvider>(
-                    // ignore: use_build_context_synchronously
-                    context,
-                    listen: false,
-                  ).addToHistory(widget.inputController.text, translatedText);
-                },
+                onTap: isButtonPressed
+                    ? null
+                    : () async {
+                        isButtonPressed = true;
+                        NewTranslationService().translate(
+                          // widget.api,
+                          widget.inputController.text,
+                          widget.selectedLanguageInput,
+                          widget.selectedLanguageOutput,
+                          widget.landscapeContext,
+                          (text) {
+                            setState(() {
+                              widget.outputController.text = text;
+                            });
+                          },
+                        );
+                        isButtonPressed = false;
+                      },
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color.fromARGB(255, 80, 173, 248),
+                    color: widget.isDarkModeEnabled
+                        ? Colors.grey[700]
+                        : Color.fromARGB(255, 80, 173, 248),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Text(
@@ -159,11 +177,15 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
               ),
               const SizedBox(width: 20),
               InkWell(
-                onTap: () {
-                  setState(() {
-                    widget.inputController.text = "";
-                    widget.outputController.text = "";
-                  });
+                onTap: () async {
+                  await Provider.of<HiveProvider>(
+                    // ignore: use_build_context_synchronously
+                    context,
+                    listen: false,
+                  ).addToHistory(
+                    widget.inputController.text,
+                    widget.outputController.text,
+                  );
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(
@@ -171,16 +193,42 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color.fromARGB(255, 80, 173, 248),
+                    color: widget.isDarkModeEnabled
+                        ? Colors.grey[700]
+                        : Color.fromARGB(255, 80, 173, 248),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Text(
-                    "Clear",
+                    "Save to History",
                     style: TextStyle(color: Colors.white, fontSize: 16),
                   ),
                 ),
               ),
             ],
+          ),
+          NewTextField(
+            readOnly: true,
+            textColor: widget.isDarkModeEnabled ? Colors.white : Colors.black,
+            height: widget.size.height * 0.3,
+            alignment: Alignment.topCenter,
+            controller: widget.outputController,
+            hintText: "Output",
+            border: Border.all(
+              color: widget.isDarkModeEnabled ? Colors.grey : Colors.black,
+            ),
+            icon: IconButton(
+              icon: Icon(
+                Icons.volume_up,
+                color: widget.isDarkModeEnabled ? Colors.white : Colors.black,
+              ),
+              onPressed: () async {
+                await speak(
+                  widget.outputController.text,
+                  newLanguageMap[(widget.selectedLanguageOutput)] ?? "en_US",
+                  widget.landscapeContext,
+                );
+              },
+            ),
           ),
         ],
       ),

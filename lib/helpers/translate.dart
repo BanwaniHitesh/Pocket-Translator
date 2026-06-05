@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 // import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:google_mlkit_translation/google_mlkit_translation.dart';
-// import 'package:internet_connection_checker/internet_connection_checker.dart';
+import 'package:internet_connection_checker/internet_connection_checker.dart';
 
 class NewTranslationService {
   final _modelManager = OnDeviceTranslatorModelManager();
@@ -13,40 +13,74 @@ class NewTranslationService {
     BuildContext context,
     void Function(String) onResult,
   ) async {
+    FocusScope.of(context).unfocus();
     final scaffoldMessenger = ScaffoldMessenger.of(context);
+    bool isConnected = await InternetConnectionChecker.instance.hasConnection;
     try {
       bool isSourceDownloaded = await _modelManager.isModelDownloaded(
         sourceLanguage.bcpCode,
       );
       if (!isSourceDownloaded) {
-        scaffoldMessenger.showSnackBar(
-          SnackBar(content: Text('Downloading language')),
-        );
-        await _modelManager.downloadModel(
-          sourceLanguage.bcpCode,
-          isWifiRequired: false,
-        );
+        if (isConnected) {
+          scaffoldMessenger.showSnackBar(
+            SnackBar(
+              content: Text('Downloading language'),
+              duration: Duration(days: 1),
+            ),
+          );
+          await _modelManager.downloadModel(
+            sourceLanguage.bcpCode,
+            isWifiRequired: false,
+          );
+          scaffoldMessenger.hideCurrentSnackBar();
+        } else {
+          scaffoldMessenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                'Please turn on Internet to Download language and Try again',
+              ),
+            ),
+          );
+          return;
+        }
       }
       bool isTargetDownloaded = await _modelManager.isModelDownloaded(
         targetLanguage.bcpCode,
       );
       if (!isTargetDownloaded) {
-        scaffoldMessenger.showSnackBar(
-          SnackBar(content: Text('Downloading language')),
-        );
-        await _modelManager.downloadModel(
-          targetLanguage.bcpCode,
-          isWifiRequired: false,
-        );
+        if (isConnected) {
+          scaffoldMessenger.showSnackBar(
+            SnackBar(
+              content: Text('Downloading language'),
+              duration: Duration(days: 1),
+            ),
+          );
+          await _modelManager.downloadModel(
+            targetLanguage.bcpCode,
+            isWifiRequired: false,
+          );
+          scaffoldMessenger.hideCurrentSnackBar();
+        } else {
+          scaffoldMessenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                'Please turn on Internet to Download language and Try again',
+              ),
+            ),
+          );
+          return;
+        }
       }
 
       final transaltor = OnDeviceTranslator(
         sourceLanguage: sourceLanguage,
         targetLanguage: targetLanguage,
       );
+      scaffoldMessenger.showSnackBar(SnackBar(content: Text('Translating')));
       final String result = await transaltor.translateText(text);
       onResult(result);
       await transaltor.close();
+      scaffoldMessenger.hideCurrentSnackBar();
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(

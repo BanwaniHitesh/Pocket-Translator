@@ -67,97 +67,116 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        DropdownButton(
-          dropdownColor: widget.isDarkModeEnabled
-              ? Colors.grey[850]
-              : Colors.white,
-
-          items: newLanguageMap.entries
-              .map(
-                (entry) => DropdownMenuItem<TranslateLanguage>(
-                  value: entry.key,
-                  child: Text(
-                    entry.key.toString().split(".")[1],
-                    style: TextStyle(
-                      color: widget.isDarkModeEnabled
-                          ? Colors.white
-                          : Colors.black,
-                    ),
-                  ),
-                ),
-              )
-              .toList(),
-          onChanged: (value) {
-            setState(() {
-              selectedLanguageInput = value;
-            });
-            Provider.of<LanguageProvider>(
-              context,
-              listen: false,
-            ).setSelectedLanguageInput(value ?? TranslateLanguage.english);
-            widget.inputFocusNode.requestFocus();
-          },
-          value: selectedLanguageInput,
-        ),
-        InkWell(
-          child: Icon(
-            Icons.compare_arrows_rounded,
-            size: 30,
-            color: widget.isDarkModeEnabled ? Colors.white : Colors.black,
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: FittedBox(
+        fit: BoxFit.contain,
+        child: Container(
+          padding: EdgeInsets.fromLTRB(8.0, 0, 8.0, 0),
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: widget.isDarkModeEnabled ? Colors.white : Colors.black,
+            ),
+            borderRadius: BorderRadius.circular(10),
           ),
-          onTap: () {
-            setState(() {
-              TranslateLanguage? temp = selectedLanguageInput;
-              Provider.of<LanguageProvider>(
-                context,
-                listen: false,
-              ).setSelectedLanguageInput(
-                selectedLanguageOutput ?? TranslateLanguage.english,
-              );
-              selectedLanguageInput = selectedLanguageOutput;
-              Provider.of<LanguageProvider>(
-                context,
-                listen: false,
-              ).setSelectedLanguageOutput(temp ?? TranslateLanguage.english);
-              selectedLanguageOutput = temp;
-            });
-          },
-        ),
-        DropdownButton(
-          dropdownColor: widget.isDarkModeEnabled
-              ? Colors.grey[850]
-              : Colors.white,
-          items: newLanguageMap.entries
-              .map(
-                (entry) => DropdownMenuItem<TranslateLanguage>(
-                  value: entry.key,
-                  child: Text(
-                    entry.key.toString().split(".")[1],
-                    style: TextStyle(
-                      color: widget.isDarkModeEnabled
-                          ? Colors.white
-                          : Colors.black,
-                    ),
-                  ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              DropdownButton(
+                dropdownColor: widget.isDarkModeEnabled
+                    ? Colors.grey[850]
+                    : Colors.white,
+
+                items: newLanguageMap.entries
+                    .map(
+                      (entry) => DropdownMenuItem<TranslateLanguage>(
+                        value: entry.key,
+                        child: Text(
+                          entry.key.toString().split(".")[1],
+                          style: TextStyle(
+                            color: widget.isDarkModeEnabled
+                                ? Colors.white
+                                : Colors.black,
+                          ),
+                        ),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  setState(() {
+                    selectedLanguageInput = value;
+                  });
+                  Provider.of<LanguageProvider>(
+                    context,
+                    listen: false,
+                  ).setSelectedLanguageInput(
+                    value ?? TranslateLanguage.english,
+                  );
+                  widget.inputFocusNode.requestFocus();
+                },
+                value: selectedLanguageInput,
+              ),
+              InkWell(
+                child: ImageIcon(
+                  AssetImage('assets/icons/swap_icon.png'),
+                  size: 30,
+                  color: widget.isDarkModeEnabled ? Colors.white : Colors.black,
                 ),
-              )
-              .toList(),
-          onChanged: (value) {
-            setState(() {
-              selectedLanguageOutput = value;
-            });
-            Provider.of<LanguageProvider>(
-              context,
-              listen: false,
-            ).setSelectedLanguageOutput(value ?? TranslateLanguage.hindi);
-            widget.inputFocusNode.requestFocus();
-          },
-          value: selectedLanguageOutput,
+                onTap: () {
+                  setState(() {
+                    TranslateLanguage? temp = selectedLanguageInput;
+                    Provider.of<LanguageProvider>(
+                      context,
+                      listen: false,
+                    ).setSelectedLanguageInput(
+                      selectedLanguageOutput ?? TranslateLanguage.english,
+                    );
+                    selectedLanguageInput = selectedLanguageOutput;
+                    Provider.of<LanguageProvider>(
+                      context,
+                      listen: false,
+                    ).setSelectedLanguageOutput(
+                      temp ?? TranslateLanguage.english,
+                    );
+                    selectedLanguageOutput = temp;
+                  });
+                },
+              ),
+              DropdownButton(
+                dropdownColor: widget.isDarkModeEnabled
+                    ? Colors.grey[850]
+                    : Colors.white,
+                items: newLanguageMap.entries
+                    .map(
+                      (entry) => DropdownMenuItem<TranslateLanguage>(
+                        value: entry.key,
+                        child: Text(
+                          entry.key.toString().split(".")[1],
+                          style: TextStyle(
+                            color: widget.isDarkModeEnabled
+                                ? Colors.white
+                                : Colors.black,
+                          ),
+                        ),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  setState(() {
+                    selectedLanguageOutput = value;
+                  });
+                  Provider.of<LanguageProvider>(
+                    context,
+                    listen: false,
+                  ).setSelectedLanguageOutput(value ?? TranslateLanguage.hindi);
+                  widget.inputFocusNode.requestFocus();
+                },
+                value: selectedLanguageOutput,
+              ),
+            ],
+          ),
         ),
-      ],
+      ),
     );
   }
 }
