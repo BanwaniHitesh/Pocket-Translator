@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-// import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:google_mlkit_translation/google_mlkit_translation.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 
@@ -11,9 +10,11 @@ class NewTranslationService {
     TranslateLanguage sourceLanguage,
     TranslateLanguage targetLanguage,
     BuildContext context,
+    FocusNode inputFocus,
     void Function(String) onResult,
   ) async {
-    FocusScope.of(context).unfocus();
+    inputFocus.unfocus();
+
     final scaffoldMessenger = ScaffoldMessenger.of(context);
     bool isConnected = await InternetConnectionChecker.instance.hasConnection;
     try {

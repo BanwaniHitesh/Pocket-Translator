@@ -3,7 +3,7 @@ import 'dart:async';
 class Debouncer {
   final int milliSeconds;
   Timer? _timer;
-  Debouncer({this.milliSeconds = 500});
+  Debouncer({this.milliSeconds = 100});
 
   void run(void Function() action) {
     _timer?.cancel();

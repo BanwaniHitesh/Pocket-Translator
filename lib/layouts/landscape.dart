@@ -54,6 +54,7 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
           widget.selectedLanguageInput,
           widget.selectedLanguageOutput,
           widget.landscapeContext,
+          widget.inputFocusNode,
           (text) async {
             setState(() {
               widget.outputController.text = text;
@@ -76,7 +77,7 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
 
   @override
   void dispose() {
-    widget.inputController.dispose();
+    widget.inputController.removeListener(translateAutomatically);
     super.dispose();
   }
 
@@ -85,56 +86,105 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
     return SingleChildScrollView(
       child: Column(
         children: [
-          NewTextField(
-            border: Border.all(
-              color: widget.isDarkModeEnabled ? Colors.grey : Colors.black,
-            ),
-            textColor: widget.isDarkModeEnabled ? Colors.white : Colors.black,
-            focusNode: widget.inputFocusNode,
-            alignment: Alignment.bottomCenter,
-            height: widget.size.height * 0.3,
-            controller: widget.inputController,
-            hintText: "Enter text",
-            icon: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  onPressed: () {
-                    widget.inputController.text = '';
-                  },
-                  icon: Icon(
-                    Icons.cancel,
-                    color: widget.isDarkModeEnabled
-                        ? Colors.white
-                        : Colors.black,
-                  ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              NewTextField(
+                width: widget.size.width * 0.45 < 500
+                    ? widget.size.width * 0.45
+                    : 500,
+                border: Border.all(
+                  width: 2,
+                  color: widget.isDarkModeEnabled
+                      ? Colors.grey
+                      : Color(0xFFEF6352),
                 ),
-                IconButton(
+                textColor: widget.isDarkModeEnabled
+                    ? Colors.white
+                    : Colors.black,
+                focusNode: widget.inputFocusNode,
+                alignment: Alignment.bottomCenter,
+                height: widget.size.height * 0.3,
+                controller: widget.inputController,
+                hintText: "Enter text",
+                icon: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      onPressed: () {
+                        widget.inputController.text = '';
+                      },
+                      icon: Icon(
+                        Icons.cancel,
+                        color: widget.isDarkModeEnabled
+                            ? Colors.white
+                            : Color(0xFFEF6352),
+                      ),
+                    ),
+                    IconButton(
+                      icon: Icon(
+                        Icons.mic,
+                        color: widget.isDarkModeEnabled
+                            ? Colors.white
+                            : Color(0xFFEF6352),
+                      ),
+                      onPressed: () async {
+                        isListening = !isListening;
+                        if (isListening) {
+                          await turnOnMic(
+                            widget.selectedLanguageInput.bcpCode,
+                            widget.landscapeContext,
+                            (text) {
+                              setState(() {
+                                widget.inputController.text = text;
+                              });
+                            },
+                          );
+                        } else {
+                          turnOffMic();
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              // const SizedBox(width: 20),
+              NewTextField(
+                width: widget.size.width * 0.45 < 500
+                    ? widget.size.width * 0.45
+                    : 500,
+                readOnly: true,
+                textColor: widget.isDarkModeEnabled
+                    ? Colors.white
+                    : Colors.black,
+                height: widget.size.height * 0.3,
+                alignment: Alignment.bottomCenter,
+                controller: widget.outputController,
+                hintText: "Output",
+                border: Border.all(
+                  width: 2,
+                  color: widget.isDarkModeEnabled
+                      ? Colors.grey
+                      : Color(0xFFEF6352),
+                ),
+                icon: IconButton(
                   icon: Icon(
-                    Icons.mic,
+                    Icons.volume_up,
                     color: widget.isDarkModeEnabled
                         ? Colors.white
-                        : Colors.black,
+                        : Color(0xFFEF6352),
                   ),
                   onPressed: () async {
-                    isListening = !isListening;
-                    if (isListening) {
-                      await turnOnMic(
-                        widget.selectedLanguageInput.bcpCode,
-                        widget.landscapeContext,
-                        (text) {
-                          setState(() {
-                            widget.inputController.text = text;
-                          });
-                        },
-                      );
-                    } else {
-                      turnOffMic();
-                    }
+                    await speak(
+                      widget.outputController.text,
+                      newLanguageMap[(widget.selectedLanguageOutput)] ??
+                          "en_US",
+                      widget.landscapeContext,
+                    );
                   },
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -150,6 +200,7 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                           widget.selectedLanguageInput,
                           widget.selectedLanguageOutput,
                           widget.landscapeContext,
+                          widget.inputFocusNode,
                           (text) {
                             setState(() {
                               widget.outputController.text = text;
@@ -166,7 +217,7 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                   decoration: BoxDecoration(
                     color: widget.isDarkModeEnabled
                         ? Colors.grey[700]
-                        : Color.fromARGB(255, 80, 173, 248),
+                        : Color(0xFFEF6352),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Text(
@@ -178,14 +229,17 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
               const SizedBox(width: 20),
               InkWell(
                 onTap: () async {
-                  await Provider.of<HiveProvider>(
-                    // ignore: use_build_context_synchronously
-                    context,
-                    listen: false,
-                  ).addToHistory(
-                    widget.inputController.text,
-                    widget.outputController.text,
-                  );
+                  if (widget.inputController.text.isNotEmpty &&
+                      widget.outputController.text.isNotEmpty) {
+                    await Provider.of<HiveProvider>(
+                      // ignore: use_build_context_synchronously
+                      context,
+                      listen: false,
+                    ).addToHistory(
+                      widget.inputController.text,
+                      widget.outputController.text,
+                    );
+                  }
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(
@@ -195,7 +249,7 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                   decoration: BoxDecoration(
                     color: widget.isDarkModeEnabled
                         ? Colors.grey[700]
-                        : Color.fromARGB(255, 80, 173, 248),
+                        : Color(0xFFEF6352),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Text(
@@ -205,30 +259,6 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                 ),
               ),
             ],
-          ),
-          NewTextField(
-            readOnly: true,
-            textColor: widget.isDarkModeEnabled ? Colors.white : Colors.black,
-            height: widget.size.height * 0.3,
-            alignment: Alignment.topCenter,
-            controller: widget.outputController,
-            hintText: "Output",
-            border: Border.all(
-              color: widget.isDarkModeEnabled ? Colors.grey : Colors.black,
-            ),
-            icon: IconButton(
-              icon: Icon(
-                Icons.volume_up,
-                color: widget.isDarkModeEnabled ? Colors.white : Colors.black,
-              ),
-              onPressed: () async {
-                await speak(
-                  widget.outputController.text,
-                  newLanguageMap[(widget.selectedLanguageOutput)] ?? "en_US",
-                  widget.landscapeContext,
-                );
-              },
-            ),
           ),
         ],
       ),

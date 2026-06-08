@@ -132,42 +132,49 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                                 key: UniqueKey(),
                                 direction: DismissDirection.endToStart,
-                                child: ListTile(
-                                  shape: RoundedRectangleBorder(
-                                    side: BorderSide(
-                                      color: darkTheme
-                                          ? Colors.white.withValues(alpha: 0.5)
-                                          : Colors.black.withValues(alpha: 0.5),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: ListTile(
+                                    shape: RoundedRectangleBorder(
+                                      side: BorderSide(
+                                        color: darkTheme
+                                            ? Colors.white.withValues(
+                                                alpha: 0.5,
+                                              )
+                                            : Colors.black.withValues(
+                                                alpha: 0.5,
+                                              ),
+                                      ),
+                                      borderRadius: BorderRadius.circular(10),
                                     ),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  tileColor: darkTheme
-                                      ? Colors.grey[800]
-                                      : Colors.grey[200],
-                                  title: Text(
-                                    historyItem['input'],
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: darkTheme
-                                          ? Colors.white
-                                          : Colors.black,
+                                    tileColor: darkTheme
+                                        ? Colors.grey[800]
+                                        : Colors.grey[200],
+                                    title: Text(
+                                      '${historyItem['input']} -> ${historyItem['output']}',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: darkTheme
+                                            ? Colors.white
+                                            : Colors.black,
+                                      ),
                                     ),
-                                  ),
-                                  subtitle: Text(
-                                    historyItem['output'],
-                                    style: TextStyle(
-                                      color: darkTheme
-                                          ? Colors.white
-                                          : Colors.black,
+                                    subtitle: Text(
+                                      '${historyItem['date'].day.toString().padLeft(2, '0')}/${historyItem['date'].month.toString().padLeft(2, '0')}/${historyItem['date'].year.toString()} ${historyItem['date'].hour.toString()}:${historyItem['date'].minute.toString()}',
+                                      style: TextStyle(
+                                        color: darkTheme
+                                            ? Colors.white
+                                            : Colors.black,
+                                      ),
                                     ),
+                                    onTap: () {
+                                      _inputController.text =
+                                          historyItem['input'];
+                                      _outputController.text =
+                                          historyItem['output'];
+                                      Navigator.pop(context);
+                                    },
                                   ),
-                                  onTap: () {
-                                    _inputController.text =
-                                        historyItem['input'];
-                                    _outputController.text =
-                                        historyItem['output'];
-                                    Navigator.pop(context);
-                                  },
                                 ),
                               );
                             },
@@ -181,7 +188,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: darkTheme
                                         ? Colors.grey[700]
-                                        : Colors.blue,
+                                        : Color(0xFFEF6352),
                                     foregroundColor: Colors.white,
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 40,
@@ -203,63 +210,70 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               appBar: AppBar(
-                title: Text("Pocket Translator"),
-                backgroundColor: darkTheme ? Colors.grey[850] : Colors.blue,
-                foregroundColor: Colors.white,
+                iconTheme: IconThemeData(color: Colors.white),
+                title: Text(
+                  "Pocket Translator",
+                  style: TextStyle(color: Colors.white),
+                ),
+                backgroundColor: darkTheme
+                    ? Colors.grey[850]
+                    : Color(0xFFEF6352),
               ),
-              body: ChangeNotifierProvider<LanguageProvider>(
-                create: (_) => LanguageProvider(),
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      MyDropDownMenu(
-                        inputFocusNode: _inputFocusNode,
-                        isDarkModeEnabled: darkTheme,
-                      ),
-                      OrientationBuilder(
-                        builder: (orientationContext, _) {
-                          return orientation == Orientation.portrait
-                              ? PortraitLayout(
-                                  isDarkModeEnabled: darkTheme,
-                                  // api: widget.api,
-                                  size: size,
-                                  portraitContext: orientationContext,
-                                  inputController: _inputController,
-                                  outputController: _outputController,
-                                  inputFocusNode: _inputFocusNode,
-                                  selectedLanguageInput:
-                                      Provider.of<LanguageProvider>(
-                                        orientationContext,
-                                        listen: true,
-                                      ).selectedLanguageInput,
-                                  selectedLanguageOutput:
-                                      Provider.of<LanguageProvider>(
-                                        orientationContext,
-                                        listen: true,
-                                      ).selectedLanguageOutput,
-                                )
-                              : LandscapeLayout(
-                                  isDarkModeEnabled: darkTheme,
-                                  // api: widget.api,
-                                  size: size,
-                                  landscapeContext: orientationContext,
-                                  inputController: _inputController,
-                                  outputController: _outputController,
-                                  inputFocusNode: _inputFocusNode,
-                                  selectedLanguageInput:
-                                      Provider.of<LanguageProvider>(
-                                        orientationContext,
-                                        listen: true,
-                                      ).selectedLanguageInput,
-                                  selectedLanguageOutput:
-                                      Provider.of<LanguageProvider>(
-                                        orientationContext,
-                                        listen: true,
-                                      ).selectedLanguageOutput,
-                                );
-                        },
-                      ),
-                    ],
+              body: SafeArea(
+                child: ChangeNotifierProvider<LanguageProvider>(
+                  create: (_) => LanguageProvider(),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        MyDropDownMenu(
+                          inputFocusNode: _inputFocusNode,
+                          isDarkModeEnabled: darkTheme,
+                        ),
+                        OrientationBuilder(
+                          builder: (orientationContext, _) {
+                            return orientation == Orientation.portrait
+                                ? PortraitLayout(
+                                    isDarkModeEnabled: darkTheme,
+                                    // api: widget.api,
+                                    size: size,
+                                    portraitContext: orientationContext,
+                                    inputController: _inputController,
+                                    outputController: _outputController,
+                                    inputFocusNode: _inputFocusNode,
+                                    selectedLanguageInput:
+                                        Provider.of<LanguageProvider>(
+                                          orientationContext,
+                                          listen: true,
+                                        ).selectedLanguageInput,
+                                    selectedLanguageOutput:
+                                        Provider.of<LanguageProvider>(
+                                          orientationContext,
+                                          listen: true,
+                                        ).selectedLanguageOutput,
+                                  )
+                                : LandscapeLayout(
+                                    isDarkModeEnabled: darkTheme,
+                                    // api: widget.api,
+                                    size: size,
+                                    landscapeContext: orientationContext,
+                                    inputController: _inputController,
+                                    outputController: _outputController,
+                                    inputFocusNode: _inputFocusNode,
+                                    selectedLanguageInput:
+                                        Provider.of<LanguageProvider>(
+                                          orientationContext,
+                                          listen: true,
+                                        ).selectedLanguageInput,
+                                    selectedLanguageOutput:
+                                        Provider.of<LanguageProvider>(
+                                          orientationContext,
+                                          listen: true,
+                                        ).selectedLanguageOutput,
+                                  );
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

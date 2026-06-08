@@ -75,7 +75,10 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
           padding: EdgeInsets.fromLTRB(8.0, 0, 8.0, 0),
           decoration: BoxDecoration(
             border: Border.all(
-              color: widget.isDarkModeEnabled ? Colors.white : Colors.black,
+              width: 2,
+              color: widget.isDarkModeEnabled
+                  ? Colors.white
+                  : Color(0xFFEF6352),
             ),
             borderRadius: BorderRadius.circular(10),
           ),
@@ -86,17 +89,19 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
                 dropdownColor: widget.isDarkModeEnabled
                     ? Colors.grey[850]
                     : Colors.white,
-
                 items: newLanguageMap.entries
                     .map(
                       (entry) => DropdownMenuItem<TranslateLanguage>(
                         value: entry.key,
                         child: Text(
-                          entry.key.toString().split(".")[1],
+                          (entry.key.toString().split(
+                                ".",
+                              )[1])[0].toUpperCase() +
+                              (entry.key.toString().split(".")[1]).substring(1),
                           style: TextStyle(
                             color: widget.isDarkModeEnabled
                                 ? Colors.white
-                                : Colors.black,
+                                : Color(0xFFEF6352),
                           ),
                         ),
                       ),
@@ -116,11 +121,19 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
                 },
                 value: selectedLanguageInput,
               ),
+              SizedBox(width: 20),
               InkWell(
-                child: ImageIcon(
-                  AssetImage('assets/icons/swap_icon.png'),
-                  size: 30,
-                  color: widget.isDarkModeEnabled ? Colors.white : Colors.black,
+                child: Container(
+                  height: 40,
+                  width: 40,
+                  decoration: BoxDecoration(shape: BoxShape.circle),
+                  child: ImageIcon(
+                    AssetImage("assets/icons/swap_icon.png"),
+                    size: 30,
+                    color: widget.isDarkModeEnabled
+                        ? Colors.white
+                        : Color(0xFFEF6352),
+                  ),
                 ),
                 onTap: () {
                   setState(() {
@@ -142,6 +155,7 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
                   });
                 },
               ),
+              SizedBox(width: 20),
               DropdownButton(
                 dropdownColor: widget.isDarkModeEnabled
                     ? Colors.grey[850]
@@ -151,11 +165,14 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
                       (entry) => DropdownMenuItem<TranslateLanguage>(
                         value: entry.key,
                         child: Text(
-                          entry.key.toString().split(".")[1],
+                          (entry.key.toString().split(
+                                ".",
+                              )[1])[0].toUpperCase() +
+                              (entry.key.toString().split(".")[1]).substring(1),
                           style: TextStyle(
                             color: widget.isDarkModeEnabled
                                 ? Colors.white
-                                : Colors.black,
+                                : Color(0xFFEF6352),
                           ),
                         ),
                       ),

@@ -5,7 +5,13 @@ class HiveProvider extends ChangeNotifier {
   static final Box historyBox = Hive.box('HistoryBox');
   List<Map<String, dynamic>> getHistory() {
     return historyBox.values
-        .map((entry) => {'input': entry['input'], 'output': entry['output']})
+        .map(
+          (entry) => {
+            'input': entry['input'],
+            'output': entry['output'],
+            'date': entry['date'],
+          },
+        )
         .toList();
   }
 
@@ -20,7 +26,11 @@ class HiveProvider extends ChangeNotifier {
   }
 
   Future<void> addToHistory(String input, String output) async {
-    await historyBox.add({'input': input, 'output': output});
+    await historyBox.add({
+      'input': input,
+      'output': output,
+      'date': DateTime.now(),
+    });
     notifyListeners();
   }
 }
