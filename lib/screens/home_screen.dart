@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:pocket_translator/layouts/portrait.dart';
-import 'package:pocket_translator/layouts/landscape.dart';
-import 'package:pocket_translator/helpers/hive_function.dart';
-import 'package:pocket_translator/helpers/language_provider.dart';
+import 'package:pocket_translator/screens/layouts/portrait.dart';
+import 'package:pocket_translator/screens/layouts/landscape.dart';
+import 'package:pocket_translator/providers/hive_function.dart';
+import 'package:pocket_translator/providers/language_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:pocket_translator/components/drop_down_menu.dart';
-import 'package:pocket_translator/helpers/dark_theme.dart';
+import 'package:pocket_translator/providers/dark_theme.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});

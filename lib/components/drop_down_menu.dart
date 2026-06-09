@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_mlkit_translation/google_mlkit_translation.dart';
 import 'package:provider/provider.dart';
-import 'package:pocket_translator/helpers/language_provider.dart';
+import 'package:pocket_translator/providers/language_provider.dart';
 
 Map<TranslateLanguage, String> newLanguageMap = {
   TranslateLanguage.albanian: "sq_AL",

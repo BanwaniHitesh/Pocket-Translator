@@ -3,10 +3,10 @@ import 'package:google_mlkit_translation/google_mlkit_translation.dart';
 import 'package:pocket_translator/components/drop_down_menu.dart';
 import 'package:pocket_translator/components/input_output_text_field.dart';
 import 'package:pocket_translator/helpers/debouncer.dart';
-import 'package:pocket_translator/helpers/translate.dart';
-import 'package:pocket_translator/helpers/speak_function.dart';
-import 'package:pocket_translator/helpers/mic_function.dart';
-import 'package:pocket_translator/helpers/hive_function.dart';
+import 'package:pocket_translator/services/translate.dart';
+import 'package:pocket_translator/services/speak_function.dart';
+import 'package:pocket_translator/services/mic_function.dart';
+import 'package:pocket_translator/providers/hive_function.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
 
