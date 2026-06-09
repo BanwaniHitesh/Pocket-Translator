@@ -121,13 +121,21 @@ class _HomeScreenState extends State<HomeScreen> {
                               return Dismissible(
                                 onDismissed: (direction) =>
                                     hiveProvider.removeHistoryItem(index),
-                                background: Container(
-                                  color: Colors.red[400],
-                                  alignment: Alignment.centerRight,
-                                  padding: const EdgeInsets.only(right: 20),
-                                  child: const Icon(
-                                    Icons.delete,
-                                    color: Colors.white,
+                                background: Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    0,
+                                    8,
+                                    0,
+                                    8,
+                                  ),
+                                  child: Container(
+                                    color: Colors.red[400],
+                                    alignment: Alignment.centerRight,
+                                    padding: const EdgeInsets.only(right: 20),
+                                    child: const Icon(
+                                      Icons.delete,
+                                      color: Colors.white,
+                                    ),
                                   ),
                                 ),
                                 key: UniqueKey(),
