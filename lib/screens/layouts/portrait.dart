@@ -38,29 +38,35 @@ class _PortraitLayoutState extends State<PortraitLayout> {
   String allLanguages = " ";
   final Debouncer debouncer = Debouncer(milliSeconds: 500);
   final NewTranslationService translationService = NewTranslationService();
+  String lastValue = "";
 
   void translateAutomatically() {
     // print("listner added");
-    debouncer.run(() {
-      if (widget.inputController.text.isNotEmpty) {
-        NewTranslationService().translate(
-          widget.inputController.text,
-          context.read<LanguageProvider>().selectedLanguageInput,
-          context.read<LanguageProvider>().selectedLanguageOutput,
-          widget.portraitContext,
-          widget.inputFocusNode,
-          (text) async {
-            setState(() {
-              widget.outputController.text = text;
-            });
-          },
-        );
-      } else {
-        setState(() {
-          widget.outputController.text = '';
-        });
-      }
-    });
+    if (lastValue != widget.inputController.text) {
+      lastValue = widget.inputController.text;
+      debouncer.run(() {
+        if (widget.inputController.text.isNotEmpty) {
+          NewTranslationService().translate(
+            widget.inputController.text,
+            context.read<LanguageProvider>().selectedLanguageInput,
+            context.read<LanguageProvider>().selectedLanguageOutput,
+            widget.portraitContext,
+            widget.inputFocusNode,
+            (text) async {
+              setState(() {
+                widget.outputController.text = text;
+              });
+            },
+          );
+        } else {
+          setState(() {
+            widget.outputController.text = '';
+          });
+        }
+      });
+    } else {
+      return;
+    }
   }
 
   @override

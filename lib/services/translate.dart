@@ -15,83 +15,82 @@ class NewTranslationService {
     FocusNode inputFocus,
     void Function(String) onResult,
   ) async {
-    debouncer.run(() async {
-      inputFocus.unfocus();
+    print("Translating..");
+    inputFocus.unfocus();
 
-      final scaffoldMessenger = ScaffoldMessenger.of(context);
-      bool isConnected = await InternetConnectionChecker.instance.hasConnection;
-      try {
-        bool isSourceDownloaded = await _modelManager.isModelDownloaded(
-          sourceLanguage.bcpCode,
-        );
-        if (!isSourceDownloaded) {
-          if (isConnected) {
-            scaffoldMessenger.showSnackBar(
-              SnackBar(
-                content: Text('Downloading language'),
-                duration: Duration(days: 1),
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
+    bool isConnected = await InternetConnectionChecker.instance.hasConnection;
+    try {
+      bool isSourceDownloaded = await _modelManager.isModelDownloaded(
+        sourceLanguage.bcpCode,
+      );
+      if (!isSourceDownloaded) {
+        if (isConnected) {
+          scaffoldMessenger.showSnackBar(
+            SnackBar(
+              content: Text('Downloading language'),
+              duration: Duration(days: 1),
+            ),
+          );
+          await _modelManager.downloadModel(
+            sourceLanguage.bcpCode,
+            isWifiRequired: false,
+          );
+          scaffoldMessenger.hideCurrentSnackBar();
+        } else {
+          scaffoldMessenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                'Please turn on Internet to Download language and Try again',
               ),
-            );
-            await _modelManager.downloadModel(
-              sourceLanguage.bcpCode,
-              isWifiRequired: false,
-            );
-            scaffoldMessenger.hideCurrentSnackBar();
-          } else {
-            scaffoldMessenger.showSnackBar(
-              SnackBar(
-                content: Text(
-                  'Please turn on Internet to Download language and Try again',
-                ),
-              ),
-            );
-            return;
-          }
-        }
-        bool isTargetDownloaded = await _modelManager.isModelDownloaded(
-          targetLanguage.bcpCode,
-        );
-        if (!isTargetDownloaded) {
-          if (isConnected) {
-            scaffoldMessenger.showSnackBar(
-              SnackBar(
-                content: Text('Downloading language'),
-                duration: Duration(days: 1),
-              ),
-            );
-            await _modelManager.downloadModel(
-              targetLanguage.bcpCode,
-              isWifiRequired: false,
-            );
-            scaffoldMessenger.hideCurrentSnackBar();
-          } else {
-            scaffoldMessenger.showSnackBar(
-              SnackBar(
-                content: Text(
-                  'Please turn on Internet to Download language and Try again',
-                ),
-              ),
-            );
-            return;
-          }
-        }
-
-        final transaltor = OnDeviceTranslator(
-          sourceLanguage: sourceLanguage,
-          targetLanguage: targetLanguage,
-        );
-        scaffoldMessenger.showSnackBar(SnackBar(content: Text('Translating')));
-        final String result = await transaltor.translateText(text);
-        onResult(result);
-        await transaltor.close();
-        scaffoldMessenger.hideCurrentSnackBar();
-      } catch (e) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text("Something went wrong")));
+            ),
+          );
+          return;
         }
       }
-    });
+      bool isTargetDownloaded = await _modelManager.isModelDownloaded(
+        targetLanguage.bcpCode,
+      );
+      if (!isTargetDownloaded) {
+        if (isConnected) {
+          scaffoldMessenger.showSnackBar(
+            SnackBar(
+              content: Text('Downloading language'),
+              duration: Duration(days: 1),
+            ),
+          );
+          await _modelManager.downloadModel(
+            targetLanguage.bcpCode,
+            isWifiRequired: false,
+          );
+          scaffoldMessenger.hideCurrentSnackBar();
+        } else {
+          scaffoldMessenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                'Please turn on Internet to Download language and Try again',
+              ),
+            ),
+          );
+          return;
+        }
+      }
+
+      final transaltor = OnDeviceTranslator(
+        sourceLanguage: sourceLanguage,
+        targetLanguage: targetLanguage,
+      );
+      scaffoldMessenger.showSnackBar(SnackBar(content: Text('Translating')));
+      final String result = await transaltor.translateText(text);
+      onResult(result);
+      await transaltor.close();
+      scaffoldMessenger.hideCurrentSnackBar();
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text("Something went wrong")));
+      }
+    }
   }
 }
