@@ -3,56 +3,50 @@ import 'package:google_mlkit_translation/google_mlkit_translation.dart';
 import 'package:pocket_translator/components/drop_down_menu.dart';
 import 'package:pocket_translator/components/input_output_text_field.dart';
 import 'package:pocket_translator/helpers/debouncer.dart';
+import 'package:pocket_translator/providers/language_provider.dart';
 import 'package:pocket_translator/services/translate.dart';
 import 'package:pocket_translator/services/speak_function.dart';
 import 'package:pocket_translator/services/mic_function.dart';
 import 'package:pocket_translator/providers/hive_function.dart';
+import 'package:pocket_translator/providers/dark_theme.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
 
 class PortraitLayout extends StatefulWidget {
   const PortraitLayout({
     super.key,
-    required this.isDarkModeEnabled,
     required this.size,
     required this.portraitContext,
     required this.inputController,
     required this.outputController,
     required this.inputFocusNode,
-    required this.selectedLanguageInput,
-    required this.selectedLanguageOutput,
-    // required this.api,
   });
 
-  final bool isDarkModeEnabled; // final String api;
   final Size size;
   final BuildContext portraitContext;
   final TextEditingController inputController;
   final TextEditingController outputController;
   final FocusNode inputFocusNode;
-  final TranslateLanguage selectedLanguageInput;
-  final TranslateLanguage selectedLanguageOutput;
-
   @override
   State<PortraitLayout> createState() => _PortraitLayoutState();
 }
 
 class _PortraitLayoutState extends State<PortraitLayout> {
+  int counter = 0;
   bool isButtonPressed = false;
   bool isListening = false;
   String allLanguages = " ";
-  final Debouncer debouncer = Debouncer(milliSeconds: 2000);
+  final Debouncer debouncer = Debouncer(milliSeconds: 500);
+  final NewTranslationService translationService = NewTranslationService();
 
   void translateAutomatically() {
+    // print("listner added");
     debouncer.run(() {
       if (widget.inputController.text.isNotEmpty) {
-        // print(widget.inputController.value);
-        // await translate(_inputController.text);
         NewTranslationService().translate(
-          // widget.api,
           widget.inputController.text,
-          widget.selectedLanguageInput,
-          widget.selectedLanguageOutput,
+          context.read<LanguageProvider>().selectedLanguageInput,
+          context.read<LanguageProvider>().selectedLanguageOutput,
           widget.portraitContext,
           widget.inputFocusNode,
           (text) async {
@@ -72,12 +66,15 @@ class _PortraitLayoutState extends State<PortraitLayout> {
   @override
   void initState() {
     super.initState();
+    widget.inputController.removeListener(translateAutomatically);
     widget.inputController.addListener(translateAutomatically);
+    print('listner added');
   }
 
   @override
   void dispose() {
     widget.inputController.removeListener(translateAutomatically);
+    widget.inputController.dispose();
     super.dispose();
   }
 
@@ -89,9 +86,13 @@ class _PortraitLayoutState extends State<PortraitLayout> {
           NewTextField(
             border: Border.all(
               width: 2,
-              color: widget.isDarkModeEnabled ? Colors.grey : Color(0xFFEF6352),
+              color: context.watch<DarkThemeProvider>().isDarkModeEnabled
+                  ? Colors.grey
+                  : Color(0xFFEF6352),
             ),
-            textColor: widget.isDarkModeEnabled ? Colors.white : Colors.black,
+            textColor: context.watch<DarkThemeProvider>().isDarkModeEnabled
+                ? Colors.white
+                : Colors.black,
             focusNode: widget.inputFocusNode,
             alignment: Alignment.bottomCenter,
             height: widget.size.height * 0.3,
@@ -106,7 +107,7 @@ class _PortraitLayoutState extends State<PortraitLayout> {
                   },
                   icon: Icon(
                     Icons.cancel,
-                    color: widget.isDarkModeEnabled
+                    color: context.watch<DarkThemeProvider>().isDarkModeEnabled
                         ? Colors.white
                         : Color(0xFFEF6352),
                   ),
@@ -114,7 +115,7 @@ class _PortraitLayoutState extends State<PortraitLayout> {
                 IconButton(
                   icon: Icon(
                     Icons.mic,
-                    color: widget.isDarkModeEnabled
+                    color: context.watch<DarkThemeProvider>().isDarkModeEnabled
                         ? Colors.white
                         : Color(0xFFEF6352),
                   ),
@@ -122,7 +123,11 @@ class _PortraitLayoutState extends State<PortraitLayout> {
                     isListening = !isListening;
                     if (isListening) {
                       await turnOnMic(
-                        widget.selectedLanguageInput.bcpCode,
+                        context
+                            .read<LanguageProvider>()
+                            .selectedLanguageInput
+                            .bcpCode,
+                        // widget.selectedLanguageInput.bcpCode,
                         widget.portraitContext,
                         (text) {
                           setState(() {
@@ -149,8 +154,14 @@ class _PortraitLayoutState extends State<PortraitLayout> {
                         NewTranslationService().translate(
                           // widget.api,
                           widget.inputController.text,
-                          widget.selectedLanguageInput,
-                          widget.selectedLanguageOutput,
+                          context
+                              .read<LanguageProvider>()
+                              .selectedLanguageInput,
+                          context
+                              .read<LanguageProvider>()
+                              .selectedLanguageOutput,
+                          // widget.selectedLanguageInput,
+                          // widget.selectedLanguageOutput,
                           widget.portraitContext,
                           widget.inputFocusNode,
                           (text) {
@@ -167,7 +178,7 @@ class _PortraitLayoutState extends State<PortraitLayout> {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: widget.isDarkModeEnabled
+                    color: context.watch<DarkThemeProvider>().isDarkModeEnabled
                         ? Colors.grey[700]
                         : Color(0xFFEF6352),
                     borderRadius: BorderRadius.circular(10),
@@ -183,11 +194,7 @@ class _PortraitLayoutState extends State<PortraitLayout> {
                 onTap: () async {
                   if (widget.inputController.text.isNotEmpty &&
                       widget.outputController.text.isNotEmpty) {
-                    await Provider.of<HiveProvider>(
-                      // ignore: use_build_context_synchronously
-                      context,
-                      listen: false,
-                    ).addToHistory(
+                    await context.read<HiveProvider>().addToHistory(
                       widget.inputController.text,
                       widget.outputController.text,
                     );
@@ -199,7 +206,7 @@ class _PortraitLayoutState extends State<PortraitLayout> {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: widget.isDarkModeEnabled
+                    color: context.watch<DarkThemeProvider>().isDarkModeEnabled
                         ? Colors.grey[700]
                         : Color(0xFFEF6352),
                     borderRadius: BorderRadius.circular(10),
@@ -214,14 +221,18 @@ class _PortraitLayoutState extends State<PortraitLayout> {
           ),
           NewTextField(
             readOnly: true,
-            textColor: widget.isDarkModeEnabled ? Colors.white : Colors.black,
+            textColor: context.watch<DarkThemeProvider>().isDarkModeEnabled
+                ? Colors.white
+                : Colors.black,
             height: widget.size.height * 0.3,
             alignment: Alignment.topCenter,
             controller: widget.outputController,
             hintText: "Output",
             border: Border.all(
               width: 2,
-              color: widget.isDarkModeEnabled ? Colors.grey : Color(0xFFEF6352),
+              color: context.watch<DarkThemeProvider>().isDarkModeEnabled
+                  ? Colors.grey
+                  : Color(0xFFEF6352),
             ),
             icon: Row(
               mainAxisSize: MainAxisSize.min,
@@ -229,14 +240,16 @@ class _PortraitLayoutState extends State<PortraitLayout> {
                 IconButton(
                   icon: Icon(
                     Icons.volume_up,
-                    color: widget.isDarkModeEnabled
+                    color: context.watch<DarkThemeProvider>().isDarkModeEnabled
                         ? Colors.white
                         : Color(0xFFEF6352),
                   ),
                   onPressed: () async {
                     await speak(
                       widget.outputController.text,
-                      newLanguageMap[(widget.selectedLanguageOutput)] ??
+                      newLanguageMap[(context
+                              .read<LanguageProvider>()
+                              .selectedLanguageOutput)] ??
                           "en_US",
                       widget.portraitContext,
                     );
@@ -250,7 +263,7 @@ class _PortraitLayoutState extends State<PortraitLayout> {
                   },
                   icon: Icon(
                     Icons.copy,
-                    color: widget.isDarkModeEnabled
+                    color: context.watch<DarkThemeProvider>().isDarkModeEnabled
                         ? Colors.white
                         : Color(0xFFEF6352),
                   ),

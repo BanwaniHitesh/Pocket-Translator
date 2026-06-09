@@ -7,31 +7,25 @@ import 'package:pocket_translator/services/translate.dart';
 import 'package:pocket_translator/services/speak_function.dart';
 import 'package:pocket_translator/services/mic_function.dart';
 import 'package:pocket_translator/providers/hive_function.dart';
+import 'package:pocket_translator/providers/language_provider.dart';
+import 'package:pocket_translator/providers/dark_theme.dart';
 import 'package:provider/provider.dart';
 
 class LandscapeLayout extends StatefulWidget {
   const LandscapeLayout({
     super.key,
-    required this.isDarkModeEnabled,
-    // required this.api,
     required this.size,
     required this.landscapeContext,
     required this.inputController,
     required this.outputController,
     required this.inputFocusNode,
-    required this.selectedLanguageInput,
-    required this.selectedLanguageOutput,
   });
 
-  // final String api;
-  final bool isDarkModeEnabled;
   final Size size;
   final BuildContext landscapeContext;
   final TextEditingController inputController;
   final TextEditingController outputController;
   final FocusNode inputFocusNode;
-  final TranslateLanguage selectedLanguageInput;
-  final TranslateLanguage selectedLanguageOutput;
 
   @override
   State<LandscapeLayout> createState() => _LandscapeLayoutState();
@@ -51,8 +45,8 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
         NewTranslationService().translate(
           // widget.api,
           widget.inputController.text,
-          widget.selectedLanguageInput,
-          widget.selectedLanguageOutput,
+          context.read<LanguageProvider>().selectedLanguageInput,
+          context.read<LanguageProvider>().selectedLanguageOutput,
           widget.landscapeContext,
           widget.inputFocusNode,
           (text) async {
@@ -95,11 +89,11 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                     : 500,
                 border: Border.all(
                   width: 2,
-                  color: widget.isDarkModeEnabled
+                  color: context.watch<DarkThemeProvider>().isDarkModeEnabled
                       ? Colors.grey
                       : Color(0xFFEF6352),
                 ),
-                textColor: widget.isDarkModeEnabled
+                textColor: context.watch<DarkThemeProvider>().isDarkModeEnabled
                     ? Colors.white
                     : Colors.black,
                 focusNode: widget.inputFocusNode,
@@ -116,7 +110,8 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                       },
                       icon: Icon(
                         Icons.cancel,
-                        color: widget.isDarkModeEnabled
+                        color:
+                            context.watch<DarkThemeProvider>().isDarkModeEnabled
                             ? Colors.white
                             : Color(0xFFEF6352),
                       ),
@@ -124,7 +119,8 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                     IconButton(
                       icon: Icon(
                         Icons.mic,
-                        color: widget.isDarkModeEnabled
+                        color:
+                            context.watch<DarkThemeProvider>().isDarkModeEnabled
                             ? Colors.white
                             : Color(0xFFEF6352),
                       ),
@@ -132,7 +128,11 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                         isListening = !isListening;
                         if (isListening) {
                           await turnOnMic(
-                            widget.selectedLanguageInput.bcpCode,
+                            context
+                                .read<LanguageProvider>()
+                                .selectedLanguageInput
+                                .bcpCode,
+                            // widget.selectedLanguageInput.bcpCode,
                             widget.landscapeContext,
                             (text) {
                               setState(() {
@@ -154,7 +154,7 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                     ? widget.size.width * 0.45
                     : 500,
                 readOnly: true,
-                textColor: widget.isDarkModeEnabled
+                textColor: context.watch<DarkThemeProvider>().isDarkModeEnabled
                     ? Colors.white
                     : Colors.black,
                 height: widget.size.height * 0.3,
@@ -163,21 +163,23 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                 hintText: "Output",
                 border: Border.all(
                   width: 2,
-                  color: widget.isDarkModeEnabled
+                  color: context.watch<DarkThemeProvider>().isDarkModeEnabled
                       ? Colors.grey
                       : Color(0xFFEF6352),
                 ),
                 icon: IconButton(
                   icon: Icon(
                     Icons.volume_up,
-                    color: widget.isDarkModeEnabled
+                    color: context.watch<DarkThemeProvider>().isDarkModeEnabled
                         ? Colors.white
                         : Color(0xFFEF6352),
                   ),
                   onPressed: () async {
                     await speak(
                       widget.outputController.text,
-                      newLanguageMap[(widget.selectedLanguageOutput)] ??
+                      newLanguageMap[(context
+                              .read<LanguageProvider>()
+                              .selectedLanguageOutput)] ??
                           "en_US",
                       widget.landscapeContext,
                     );
@@ -197,8 +199,12 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                         NewTranslationService().translate(
                           // widget.api,
                           widget.inputController.text,
-                          widget.selectedLanguageInput,
-                          widget.selectedLanguageOutput,
+                          context
+                              .read<LanguageProvider>()
+                              .selectedLanguageInput,
+                          context
+                              .read<LanguageProvider>()
+                              .selectedLanguageOutput,
                           widget.landscapeContext,
                           widget.inputFocusNode,
                           (text) {
@@ -215,7 +221,7 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: widget.isDarkModeEnabled
+                    color: context.watch<DarkThemeProvider>().isDarkModeEnabled
                         ? Colors.grey[700]
                         : Color(0xFFEF6352),
                     borderRadius: BorderRadius.circular(10),
@@ -231,14 +237,18 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                 onTap: () async {
                   if (widget.inputController.text.isNotEmpty &&
                       widget.outputController.text.isNotEmpty) {
-                    await Provider.of<HiveProvider>(
-                      // ignore: use_build_context_synchronously
-                      context,
-                      listen: false,
-                    ).addToHistory(
+                    await context.read<HiveProvider>().addToHistory(
                       widget.inputController.text,
                       widget.outputController.text,
                     );
+                    // await Provider.of<HiveProvider>(
+                    //   // ignore: use_build_context_synchronously
+                    //   context,
+                    //   listen: false,
+                    // ).addToHistory(
+                    //   widget.inputController.text,
+                    //   widget.outputController.text,
+                    // );
                   }
                 },
                 child: Container(
@@ -247,7 +257,7 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: widget.isDarkModeEnabled
+                    color: context.watch<DarkThemeProvider>().isDarkModeEnabled
                         ? Colors.grey[700]
                         : Color(0xFFEF6352),
                     borderRadius: BorderRadius.circular(10),

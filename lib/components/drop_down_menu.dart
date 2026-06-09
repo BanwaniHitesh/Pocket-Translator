@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_mlkit_translation/google_mlkit_translation.dart';
+import 'package:pocket_translator/providers/dark_theme.dart';
 import 'package:provider/provider.dart';
 import 'package:pocket_translator/providers/language_provider.dart';
 
@@ -49,12 +50,7 @@ Map<TranslateLanguage, String> newLanguageMap = {
 };
 
 class MyDropDownMenu extends StatefulWidget {
-  const MyDropDownMenu({
-    super.key,
-    required this.inputFocusNode,
-    required this.isDarkModeEnabled,
-  });
-  final bool isDarkModeEnabled;
+  const MyDropDownMenu({super.key, required this.inputFocusNode});
   final FocusNode inputFocusNode;
 
   @override
@@ -76,7 +72,7 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
           decoration: BoxDecoration(
             border: Border.all(
               width: 2,
-              color: widget.isDarkModeEnabled
+              color: context.watch<DarkThemeProvider>().isDarkModeEnabled
                   ? Colors.white
                   : Color(0xFFEF6352),
             ),
@@ -86,7 +82,8 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               DropdownButton(
-                dropdownColor: widget.isDarkModeEnabled
+                dropdownColor:
+                    context.watch<DarkThemeProvider>().isDarkModeEnabled
                     ? Colors.grey[850]
                     : Colors.white,
                 items: newLanguageMap.entries
@@ -99,7 +96,10 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
                               )[1])[0].toUpperCase() +
                               (entry.key.toString().split(".")[1]).substring(1),
                           style: TextStyle(
-                            color: widget.isDarkModeEnabled
+                            color:
+                                context
+                                    .watch<DarkThemeProvider>()
+                                    .isDarkModeEnabled
                                 ? Colors.white
                                 : Color(0xFFEF6352),
                           ),
@@ -111,12 +111,15 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
                   setState(() {
                     selectedLanguageInput = value;
                   });
-                  Provider.of<LanguageProvider>(
-                    context,
-                    listen: false,
-                  ).setSelectedLanguageInput(
+                  context.read<LanguageProvider>().setSelectedLanguageInput(
                     value ?? TranslateLanguage.english,
                   );
+                  // Provider.of<LanguageProvider>(
+                  //   context,
+                  //   listen: false,
+                  // ).setSelectedLanguageInput(
+                  //   value ?? TranslateLanguage.english,
+                  // );
                   widget.inputFocusNode.requestFocus();
                 },
                 value: selectedLanguageInput,
@@ -130,7 +133,7 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
                   child: ImageIcon(
                     AssetImage("assets/icons/swap_icon.png"),
                     size: 30,
-                    color: widget.isDarkModeEnabled
+                    color: context.watch<DarkThemeProvider>().isDarkModeEnabled
                         ? Colors.white
                         : Color(0xFFEF6352),
                   ),
@@ -138,26 +141,33 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
                 onTap: () {
                   setState(() {
                     TranslateLanguage? temp = selectedLanguageInput;
-                    Provider.of<LanguageProvider>(
-                      context,
-                      listen: false,
-                    ).setSelectedLanguageInput(
-                      selectedLanguageOutput ?? TranslateLanguage.english,
+                    context.read<LanguageProvider>().setSelectedLanguageInput(
+                      selectedLanguageInput ?? TranslateLanguage.english,
                     );
+                    // Provider.of<LanguageProvider>(
+                    //   context,
+                    //   listen: false,
+                    // ).setSelectedLanguageInput(
+                    //   selectedLanguageOutput ?? TranslateLanguage.english,
+                    // );
                     selectedLanguageInput = selectedLanguageOutput;
-                    Provider.of<LanguageProvider>(
-                      context,
-                      listen: false,
-                    ).setSelectedLanguageOutput(
-                      temp ?? TranslateLanguage.english,
+                    context.read<LanguageProvider>().setSelectedLanguageOutput(
+                      temp ?? TranslateLanguage.spanish,
                     );
+                    // Provider.of<LanguageProvider>(
+                    //   context,
+                    //   listen: false,
+                    // ).setSelectedLanguageOutput(
+                    //   temp ?? TranslateLanguage.english,
+                    // );
                     selectedLanguageOutput = temp;
                   });
                 },
               ),
               SizedBox(width: 20),
               DropdownButton(
-                dropdownColor: widget.isDarkModeEnabled
+                dropdownColor:
+                    context.watch<DarkThemeProvider>().isDarkModeEnabled
                     ? Colors.grey[850]
                     : Colors.white,
                 items: newLanguageMap.entries
@@ -170,7 +180,10 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
                               )[1])[0].toUpperCase() +
                               (entry.key.toString().split(".")[1]).substring(1),
                           style: TextStyle(
-                            color: widget.isDarkModeEnabled
+                            color:
+                                context
+                                    .watch<DarkThemeProvider>()
+                                    .isDarkModeEnabled
                                 ? Colors.white
                                 : Color(0xFFEF6352),
                           ),
@@ -182,10 +195,13 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
                   setState(() {
                     selectedLanguageOutput = value;
                   });
-                  Provider.of<LanguageProvider>(
-                    context,
-                    listen: false,
-                  ).setSelectedLanguageOutput(value ?? TranslateLanguage.hindi);
+                  context.read<LanguageProvider>().setSelectedLanguageOutput(
+                    value ?? TranslateLanguage.spanish,
+                  );
+                  // Provider.of<LanguageProvider>(
+                  //   context,
+                  //   listen: false,
+                  // ).setSelectedLanguageOutput(value ?? TranslateLanguage.hindi);
                   widget.inputFocusNode.requestFocus();
                 },
                 value: selectedLanguageOutput,
