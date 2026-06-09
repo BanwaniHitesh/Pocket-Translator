@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:pocket_translator/screens/layouts/portrait.dart';
 import 'package:pocket_translator/screens/layouts/landscape.dart';
 import 'package:pocket_translator/providers/hive_function.dart';
-import 'package:pocket_translator/providers/language_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:pocket_translator/components/drop_down_menu.dart';
 import 'package:pocket_translator/providers/dark_theme.dart';
@@ -208,7 +207,12 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            MyDropDownMenu(inputFocusNode: _inputFocusNode),
+            MyDropDownMenu(
+              inputFocusNode: _inputFocusNode,
+              buildContext: buildContext,
+              inputController: _inputController,
+              outputController: _outputController,
+            ),
             OrientationBuilder(
               builder: (orientationContext, _) {
                 return orientation == Orientation.portrait

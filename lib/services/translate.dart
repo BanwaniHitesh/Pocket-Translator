@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_mlkit_translation/google_mlkit_translation.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
-import 'package:pocket_translator/helpers/debouncer.dart';
 
 class NewTranslationService {
   final _modelManager = OnDeviceTranslatorModelManager();
-  final Debouncer debouncer = Debouncer(milliSeconds: 200);
 
   void translate(
     String text,

@@ -3,13 +3,14 @@ import 'package:google_mlkit_translation/google_mlkit_translation.dart';
 import 'package:pocket_translator/components/drop_down_menu.dart';
 import 'package:pocket_translator/components/input_output_text_field.dart';
 import 'package:pocket_translator/helpers/debouncer.dart';
+import 'package:pocket_translator/providers/language_provider.dart';
 import 'package:pocket_translator/services/translate.dart';
 import 'package:pocket_translator/services/speak_function.dart';
 import 'package:pocket_translator/services/mic_function.dart';
 import 'package:pocket_translator/providers/hive_function.dart';
-import 'package:pocket_translator/providers/language_provider.dart';
 import 'package:pocket_translator/providers/dark_theme.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter/services.dart';
 
 class LandscapeLayout extends StatefulWidget {
   const LandscapeLayout({
@@ -34,44 +35,51 @@ class LandscapeLayout extends StatefulWidget {
 class _LandscapeLayoutState extends State<LandscapeLayout> {
   bool isButtonPressed = false;
   bool isListening = false;
-  String allLanguages = " ";
+  // String allLanguages = " ";
   final Debouncer debouncer = Debouncer(milliSeconds: 2000);
+  final NewTranslationService translationService = NewTranslationService();
+  String lastValue = "";
 
   void translateAutomatically() {
-    debouncer.run(() {
-      if (widget.inputController.text.isNotEmpty) {
-        // print(widget.inputController.value);
-        // await translate(_inputController.text);
-        NewTranslationService().translate(
-          // widget.api,
-          widget.inputController.text,
-          context.read<LanguageProvider>().selectedLanguageInput,
-          context.read<LanguageProvider>().selectedLanguageOutput,
-          widget.landscapeContext,
-          widget.inputFocusNode,
-          (text) async {
-            setState(() {
-              widget.outputController.text = text;
-            });
-          },
-        );
-      } else {
-        setState(() {
-          widget.outputController.text = '';
-        });
-      }
-    });
+    // print("listner added");
+    if (lastValue != widget.inputController.text) {
+      lastValue = widget.inputController.text;
+      debouncer.run(() {
+        if (widget.inputController.text.isNotEmpty) {
+          NewTranslationService().translate(
+            widget.inputController.text,
+            context.read<LanguageProvider>().selectedLanguageInput,
+            context.read<LanguageProvider>().selectedLanguageOutput,
+            widget.landscapeContext,
+            widget.inputFocusNode,
+            (text) async {
+              setState(() {
+                widget.outputController.text = text;
+              });
+            },
+          );
+        } else {
+          setState(() {
+            widget.outputController.text = '';
+          });
+        }
+      });
+    } else {
+      return;
+    }
   }
 
   @override
   void initState() {
     super.initState();
+    widget.inputController.removeListener(translateAutomatically);
     widget.inputController.addListener(translateAutomatically);
   }
 
   @override
   void dispose() {
     widget.inputController.removeListener(translateAutomatically);
+    widget.inputController.dispose();
     super.dispose();
   }
 
@@ -167,23 +175,43 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                       ? Colors.grey
                       : Color(0xFFEF6352),
                 ),
-                icon: IconButton(
-                  icon: Icon(
-                    Icons.volume_up,
-                    color: context.watch<DarkThemeProvider>().isDarkModeEnabled
-                        ? Colors.white
-                        : Color(0xFFEF6352),
-                  ),
-                  onPressed: () async {
-                    await speak(
-                      widget.outputController.text,
-                      newLanguageMap[(context
-                              .read<LanguageProvider>()
-                              .selectedLanguageOutput)] ??
-                          "en_US",
-                      widget.landscapeContext,
-                    );
-                  },
+                icon: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: Icon(
+                        Icons.volume_up,
+                        color:
+                            context.watch<DarkThemeProvider>().isDarkModeEnabled
+                            ? Colors.white
+                            : Color(0xFFEF6352),
+                      ),
+                      onPressed: () async {
+                        await speak(
+                          widget.outputController.text,
+                          newLanguageMap[(context
+                                  .read<LanguageProvider>()
+                                  .selectedLanguageOutput)] ??
+                              "en_US",
+                          widget.landscapeContext,
+                        );
+                      },
+                    ),
+                    IconButton(
+                      onPressed: () {
+                        Clipboard.setData(
+                          ClipboardData(text: widget.outputController.text),
+                        );
+                      },
+                      icon: Icon(
+                        Icons.copy,
+                        color:
+                            context.watch<DarkThemeProvider>().isDarkModeEnabled
+                            ? Colors.white
+                            : Color(0xFFEF6352),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -241,14 +269,6 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                       widget.inputController.text,
                       widget.outputController.text,
                     );
-                    // await Provider.of<HiveProvider>(
-                    //   // ignore: use_build_context_synchronously
-                    //   context,
-                    //   listen: false,
-                    // ).addToHistory(
-                    //   widget.inputController.text,
-                    //   widget.outputController.text,
-                    // );
                   }
                 },
                 child: Container(

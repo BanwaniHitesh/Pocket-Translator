@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_mlkit_translation/google_mlkit_translation.dart';
+import 'package:pocket_translator/helpers/debouncer.dart';
 import 'package:pocket_translator/providers/dark_theme.dart';
+import 'package:pocket_translator/services/translate.dart';
 import 'package:provider/provider.dart';
 import 'package:pocket_translator/providers/language_provider.dart';
 
@@ -50,8 +52,17 @@ Map<TranslateLanguage, String> newLanguageMap = {
 };
 
 class MyDropDownMenu extends StatefulWidget {
-  const MyDropDownMenu({super.key, required this.inputFocusNode});
+  const MyDropDownMenu({
+    super.key,
+    required this.inputFocusNode,
+    required this.inputController,
+    required this.outputController,
+    required this.buildContext,
+  });
   final FocusNode inputFocusNode;
+  final BuildContext buildContext;
+  final TextEditingController inputController;
+  final TextEditingController outputController;
 
   @override
   State<MyDropDownMenu> createState() => _MyDropDownMenuState();
@@ -60,6 +71,32 @@ class MyDropDownMenu extends StatefulWidget {
 class _MyDropDownMenuState extends State<MyDropDownMenu> {
   TranslateLanguage? selectedLanguageInput = TranslateLanguage.english;
   TranslateLanguage? selectedLanguageOutput = TranslateLanguage.spanish;
+  Debouncer debouncer = Debouncer(milliSeconds: 500);
+  String lastValue = "";
+  NewTranslationService translationService = NewTranslationService();
+
+  void translateAutomatically() {
+    debouncer.run(() {
+      if (widget.inputController.text.isNotEmpty) {
+        translationService.translate(
+          widget.inputController.text,
+          context.read<LanguageProvider>().selectedLanguageInput,
+          context.read<LanguageProvider>().selectedLanguageOutput,
+          widget.buildContext,
+          widget.inputFocusNode,
+          (text) async {
+            setState(() {
+              widget.outputController.text = text;
+            });
+          },
+        );
+      } else {
+        setState(() {
+          widget.outputController.text = '';
+        });
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -114,13 +151,7 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
                   context.read<LanguageProvider>().setSelectedLanguageInput(
                     value ?? TranslateLanguage.english,
                   );
-                  // Provider.of<LanguageProvider>(
-                  //   context,
-                  //   listen: false,
-                  // ).setSelectedLanguageInput(
-                  //   value ?? TranslateLanguage.english,
-                  // );
-                  widget.inputFocusNode.requestFocus();
+                  translateAutomatically();
                 },
                 value: selectedLanguageInput,
               ),
@@ -144,22 +175,10 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
                     context.read<LanguageProvider>().setSelectedLanguageInput(
                       selectedLanguageInput ?? TranslateLanguage.english,
                     );
-                    // Provider.of<LanguageProvider>(
-                    //   context,
-                    //   listen: false,
-                    // ).setSelectedLanguageInput(
-                    //   selectedLanguageOutput ?? TranslateLanguage.english,
-                    // );
                     selectedLanguageInput = selectedLanguageOutput;
                     context.read<LanguageProvider>().setSelectedLanguageOutput(
                       temp ?? TranslateLanguage.spanish,
                     );
-                    // Provider.of<LanguageProvider>(
-                    //   context,
-                    //   listen: false,
-                    // ).setSelectedLanguageOutput(
-                    //   temp ?? TranslateLanguage.english,
-                    // );
                     selectedLanguageOutput = temp;
                   });
                 },
@@ -198,11 +217,7 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
                   context.read<LanguageProvider>().setSelectedLanguageOutput(
                     value ?? TranslateLanguage.spanish,
                   );
-                  // Provider.of<LanguageProvider>(
-                  //   context,
-                  //   listen: false,
-                  // ).setSelectedLanguageOutput(value ?? TranslateLanguage.hindi);
-                  widget.inputFocusNode.requestFocus();
+                  translateAutomatically();
                 },
                 value: selectedLanguageOutput,
               ),

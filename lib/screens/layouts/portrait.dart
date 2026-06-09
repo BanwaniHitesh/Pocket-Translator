@@ -35,7 +35,7 @@ class _PortraitLayoutState extends State<PortraitLayout> {
   int counter = 0;
   bool isButtonPressed = false;
   bool isListening = false;
-  String allLanguages = " ";
+  // String allLanguages = " ";
   final Debouncer debouncer = Debouncer(milliSeconds: 500);
   final NewTranslationService translationService = NewTranslationService();
   String lastValue = "";
@@ -74,7 +74,6 @@ class _PortraitLayoutState extends State<PortraitLayout> {
     super.initState();
     widget.inputController.removeListener(translateAutomatically);
     widget.inputController.addListener(translateAutomatically);
-    print('listner added');
   }
 
   @override
