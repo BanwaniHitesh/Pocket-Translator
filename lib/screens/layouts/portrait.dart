@@ -35,35 +35,24 @@ class _PortraitLayoutState extends State<PortraitLayout> {
   int counter = 0;
   bool isButtonPressed = false;
   bool isListening = false;
-  // String allLanguages = " ";
   final Debouncer debouncer = Debouncer(milliSeconds: 500);
-  final NewTranslationService translationService = NewTranslationService();
   String lastValue = "";
 
-  void translateAutomatically() {
-    // print("listner added");
+  void listener() {
     if (lastValue != widget.inputController.text) {
       lastValue = widget.inputController.text;
-      debouncer.run(() {
-        if (widget.inputController.text.isNotEmpty) {
-          NewTranslationService().translate(
-            widget.inputController.text,
-            context.read<LanguageProvider>().selectedLanguageInput,
-            context.read<LanguageProvider>().selectedLanguageOutput,
-            widget.portraitContext,
-            widget.inputFocusNode,
-            (text) async {
-              setState(() {
-                widget.outputController.text = text;
-              });
-            },
-          );
-        } else {
+      NewTranslationService.translateAutomatically(
+        widget.inputController,
+        debouncer,
+        context,
+        widget.portraitContext,
+        widget.inputFocusNode,
+        (text) {
           setState(() {
-            widget.outputController.text = '';
+            widget.outputController.text = text;
           });
-        }
-      });
+        },
+      );
     } else {
       return;
     }
@@ -72,13 +61,13 @@ class _PortraitLayoutState extends State<PortraitLayout> {
   @override
   void initState() {
     super.initState();
-    widget.inputController.removeListener(translateAutomatically);
-    widget.inputController.addListener(translateAutomatically);
+    widget.inputController.removeListener(listener);
+    widget.inputController.addListener(listener);
   }
 
   @override
   void dispose() {
-    widget.inputController.removeListener(translateAutomatically);
+    widget.inputController.removeListener(listener);
     widget.inputController.dispose();
     super.dispose();
   }

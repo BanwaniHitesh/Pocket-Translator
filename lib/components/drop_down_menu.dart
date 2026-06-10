@@ -71,31 +71,21 @@ class MyDropDownMenu extends StatefulWidget {
 class _MyDropDownMenuState extends State<MyDropDownMenu> {
   TranslateLanguage? selectedLanguageInput = TranslateLanguage.english;
   TranslateLanguage? selectedLanguageOutput = TranslateLanguage.spanish;
-  Debouncer debouncer = Debouncer(milliSeconds: 500);
-  String lastValue = "";
-  NewTranslationService translationService = NewTranslationService();
+  Debouncer debouncer = Debouncer(milliSeconds: 100);
 
-  void translateAutomatically() {
-    debouncer.run(() {
-      if (widget.inputController.text.isNotEmpty) {
-        translationService.translate(
-          widget.inputController.text,
-          context.read<LanguageProvider>().selectedLanguageInput,
-          context.read<LanguageProvider>().selectedLanguageOutput,
-          widget.buildContext,
-          widget.inputFocusNode,
-          (text) async {
-            setState(() {
-              widget.outputController.text = text;
-            });
-          },
-        );
-      } else {
+  void listener() {
+    NewTranslationService.translateAutomatically(
+      widget.inputController,
+      debouncer,
+      context,
+      widget.buildContext,
+      widget.inputFocusNode,
+      (text) async {
         setState(() {
-          widget.outputController.text = '';
+          widget.outputController.text = text;
         });
-      }
-    });
+      },
+    );
   }
 
   @override
@@ -151,7 +141,7 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
                   context.read<LanguageProvider>().setSelectedLanguageInput(
                     value ?? TranslateLanguage.english,
                   );
-                  translateAutomatically();
+                  listener();
                 },
                 value: selectedLanguageInput,
               ),
@@ -217,7 +207,7 @@ class _MyDropDownMenuState extends State<MyDropDownMenu> {
                   context.read<LanguageProvider>().setSelectedLanguageOutput(
                     value ?? TranslateLanguage.spanish,
                   );
-                  translateAutomatically();
+                  listener();
                 },
                 value: selectedLanguageOutput,
               ),

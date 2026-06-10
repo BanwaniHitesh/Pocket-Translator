@@ -1,11 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:google_mlkit_translation/google_mlkit_translation.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
+import 'package:provider/provider.dart';
+import 'package:pocket_translator/providers/language_provider.dart';
+import 'package:pocket_translator/helpers/debouncer.dart';
 
 class NewTranslationService {
   final _modelManager = OnDeviceTranslatorModelManager();
 
-  void translate(
+  static void translateAutomatically(
+    TextEditingController inputController,
+    Debouncer debouncer,
+    BuildContext context,
+    BuildContext layoutContext,
+    FocusNode inputFocusNode,
+    void Function(String) action,
+  ) {
+    final translateService = NewTranslationService();
+    debouncer.run(() {
+      if (inputController.text.isNotEmpty) {
+        translateService.translate(
+          inputController.text,
+          context.read<LanguageProvider>().selectedLanguageInput,
+          context.read<LanguageProvider>().selectedLanguageOutput,
+          layoutContext,
+          inputFocusNode,
+          action,
+        );
+      } else {
+        action;
+      }
+    });
+  }
+
+  Future<void> translate(
     String text,
     TranslateLanguage sourceLanguage,
     TranslateLanguage targetLanguage,
