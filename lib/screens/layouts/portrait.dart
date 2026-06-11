@@ -32,7 +32,6 @@ class PortraitLayout extends StatefulWidget {
 }
 
 class _PortraitLayoutState extends State<PortraitLayout> {
-  int counter = 0;
   bool isButtonPressed = false;
   bool isListening = false;
   final Debouncer debouncer = Debouncer(milliSeconds: 500);
@@ -68,7 +67,6 @@ class _PortraitLayoutState extends State<PortraitLayout> {
   @override
   void dispose() {
     widget.inputController.removeListener(listener);
-    widget.inputController.dispose();
     super.dispose();
   }
 

@@ -1,3 +1,4 @@
+import 'package:async/async.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mlkit_translation/google_mlkit_translation.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
@@ -7,6 +8,36 @@ import 'package:pocket_translator/helpers/debouncer.dart';
 
 class NewTranslationService {
   final _modelManager = OnDeviceTranslatorModelManager();
+
+  static CancelableOperation<void>? _activeOperation;
+  static int _operationId = 0;
+
+  void executeTranslate(
+    String text,
+    TranslateLanguage sourceLanguage,
+    TranslateLanguage targetLanguage,
+    BuildContext context,
+    FocusNode inputFocus,
+    void Function(String) onResult,
+  ) {
+    if (_activeOperation != null && !_activeOperation!.isCompleted) {
+      _activeOperation?.cancel();
+      // return;
+    }
+    _operationId++;
+    int currentId = _operationId;
+
+    _activeOperation = CancelableOperation.fromFuture(
+      translate(text, sourceLanguage, targetLanguage, context, inputFocus, (
+        result,
+      ) {
+        if (_operationId == currentId) {
+          onResult(result);
+        }
+      }),
+      onCancel: () => {},
+    );
+  }
 
   static void translateAutomatically(
     TextEditingController inputController,
@@ -19,7 +50,7 @@ class NewTranslationService {
     final translateService = NewTranslationService();
     debouncer.run(() {
       if (inputController.text.isNotEmpty) {
-        translateService.translate(
+        translateService.executeTranslate(
           inputController.text,
           context.read<LanguageProvider>().selectedLanguageInput,
           context.read<LanguageProvider>().selectedLanguageOutput,
@@ -41,7 +72,6 @@ class NewTranslationService {
     FocusNode inputFocus,
     void Function(String) onResult,
   ) async {
-    print("Translating..");
     inputFocus.unfocus();
 
     final scaffoldMessenger = ScaffoldMessenger.of(context);

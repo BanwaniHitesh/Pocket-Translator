@@ -35,35 +35,24 @@ class LandscapeLayout extends StatefulWidget {
 class _LandscapeLayoutState extends State<LandscapeLayout> {
   bool isButtonPressed = false;
   bool isListening = false;
-  // String allLanguages = " ";
-  final Debouncer debouncer = Debouncer(milliSeconds: 2000);
-  final NewTranslationService translationService = NewTranslationService();
+  final Debouncer debouncer = Debouncer(milliSeconds: 500);
   String lastValue = "";
 
-  void translateAutomatically() {
-    // print("listner added");
+  void listener() {
     if (lastValue != widget.inputController.text) {
       lastValue = widget.inputController.text;
-      debouncer.run(() {
-        if (widget.inputController.text.isNotEmpty) {
-          NewTranslationService().translate(
-            widget.inputController.text,
-            context.read<LanguageProvider>().selectedLanguageInput,
-            context.read<LanguageProvider>().selectedLanguageOutput,
-            widget.landscapeContext,
-            widget.inputFocusNode,
-            (text) async {
-              setState(() {
-                widget.outputController.text = text;
-              });
-            },
-          );
-        } else {
+      NewTranslationService.translateAutomatically(
+        widget.inputController,
+        debouncer,
+        context,
+        widget.landscapeContext,
+        widget.inputFocusNode,
+        (text) {
           setState(() {
-            widget.outputController.text = '';
+            widget.outputController.text = text;
           });
-        }
-      });
+        },
+      );
     } else {
       return;
     }
@@ -72,14 +61,13 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
   @override
   void initState() {
     super.initState();
-    widget.inputController.removeListener(translateAutomatically);
-    widget.inputController.addListener(translateAutomatically);
+    widget.inputController.removeListener(listener);
+    widget.inputController.addListener(listener);
   }
 
   @override
   void dispose() {
-    widget.inputController.removeListener(translateAutomatically);
-    widget.inputController.dispose();
+    widget.inputController.removeListener(listener);
     super.dispose();
   }
 
