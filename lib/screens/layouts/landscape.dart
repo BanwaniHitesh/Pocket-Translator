@@ -128,7 +128,6 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                                 .read<LanguageProvider>()
                                 .selectedLanguageInput
                                 .bcpCode,
-                            // widget.selectedLanguageInput.bcpCode,
                             widget.landscapeContext,
                             (text) {
                               setState(() {
@@ -144,7 +143,6 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                   ],
                 ),
               ),
-              // const SizedBox(width: 20),
               NewTextField(
                 width: widget.size.width * 0.45 < 500
                     ? widget.size.width * 0.45
@@ -213,7 +211,6 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                     : () async {
                         isButtonPressed = true;
                         NewTranslationService().translate(
-                          // widget.api,
                           widget.inputController.text,
                           context
                               .read<LanguageProvider>()

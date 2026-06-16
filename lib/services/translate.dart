@@ -22,7 +22,6 @@ class NewTranslationService {
   ) {
     if (_activeOperation != null && !_activeOperation!.isCompleted) {
       _activeOperation?.cancel();
-      // return;
     }
     _operationId++;
     int currentId = _operationId;

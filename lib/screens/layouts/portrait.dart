@@ -119,7 +119,6 @@ class _PortraitLayoutState extends State<PortraitLayout> {
                             .read<LanguageProvider>()
                             .selectedLanguageInput
                             .bcpCode,
-                        // widget.selectedLanguageInput.bcpCode,
                         widget.portraitContext,
                         (text) {
                           setState(() {
@@ -144,7 +143,6 @@ class _PortraitLayoutState extends State<PortraitLayout> {
                     : () async {
                         isButtonPressed = true;
                         NewTranslationService().translate(
-                          // widget.api,
                           widget.inputController.text,
                           context
                               .read<LanguageProvider>()
@@ -152,8 +150,6 @@ class _PortraitLayoutState extends State<PortraitLayout> {
                           context
                               .read<LanguageProvider>()
                               .selectedLanguageOutput,
-                          // widget.selectedLanguageInput,
-                          // widget.selectedLanguageOutput,
                           widget.portraitContext,
                           widget.inputFocusNode,
                           (text) {
@@ -190,6 +186,11 @@ class _PortraitLayoutState extends State<PortraitLayout> {
                       widget.inputController.text,
                       widget.outputController.text,
                     );
+                    if (widget.portraitContext.mounted) {
+                      ScaffoldMessenger.of(widget.portraitContext).showSnackBar(
+                        SnackBar(content: Text("Saved to history")),
+                      );
+                    }
                   }
                 },
                 child: Container(

@@ -13,7 +13,6 @@ class NewTextField extends StatefulWidget {
     this.focusNode,
     this.readOnly = false,
     required this.textColor,
-    // required this.onChangeMethod,
   });
   final AlignmentGeometry alignment;
   final TextEditingController controller;
@@ -25,7 +24,6 @@ class NewTextField extends StatefulWidget {
   final BoxBorder border;
   final double? width;
   final Color textColor;
-  // final void Function(String) onChangeMethod;
 
   @override
   State<NewTextField> createState() => _NewTextFieldState();
@@ -53,7 +51,6 @@ class _NewTextFieldState extends State<NewTextField> {
           child: Padding(
             padding: const EdgeInsets.all(8.0),
             child: TextField(
-              // onChanged: widget.onChangeMethod,
               readOnly: widget.readOnly,
               focusNode: widget.focusNode,
               maxLines: null,
