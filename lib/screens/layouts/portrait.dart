@@ -33,7 +33,6 @@ class PortraitLayout extends StatefulWidget {
 
 class _PortraitLayoutState extends State<PortraitLayout> {
   bool isButtonPressed = false;
-  bool isListening = false;
   final Debouncer debouncer = Debouncer(milliSeconds: 500);
   String lastValue = "";
 
@@ -112,8 +111,7 @@ class _PortraitLayoutState extends State<PortraitLayout> {
                         : Color(0xFFEF6352),
                   ),
                   onPressed: () async {
-                    isListening = !isListening;
-                    if (isListening) {
+                    if (!isListening()) {
                       await turnOnMic(
                         context
                             .read<LanguageProvider>()

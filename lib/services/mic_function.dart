@@ -4,10 +4,19 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:flutter/material.dart';
 
 bool micPermissionGranted = false;
-bool isListening = false;
+// bool isListening = false;
 bool available = false;
 bool snackbarShown = false;
 late stt.SpeechToText speech;
+
+bool isListening() {
+  try {
+    if (speech.isListening) return true;
+  } catch (e) {
+    return false;
+  }
+  return false;
+}
 
 Future<void> micInitialize() async {
   available = await speech.initialize();
@@ -84,5 +93,7 @@ Future<void> turnOnMic(
 }
 
 Future<void> turnOffMic() async {
-  await speech.stop();
+  if (isListening()) {
+    await speech.stop();
+  }
 }

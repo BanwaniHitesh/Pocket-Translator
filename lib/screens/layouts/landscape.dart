@@ -34,7 +34,6 @@ class LandscapeLayout extends StatefulWidget {
 
 class _LandscapeLayoutState extends State<LandscapeLayout> {
   bool isButtonPressed = false;
-  bool isListening = false;
   final Debouncer debouncer = Debouncer(milliSeconds: 500);
   String lastValue = "";
 
@@ -121,8 +120,7 @@ class _LandscapeLayoutState extends State<LandscapeLayout> {
                             : Color(0xFFEF6352),
                       ),
                       onPressed: () async {
-                        isListening = !isListening;
-                        if (isListening) {
+                        if (!isListening()) {
                           await turnOnMic(
                             context
                                 .read<LanguageProvider>()
